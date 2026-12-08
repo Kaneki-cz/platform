@@ -272,8 +272,28 @@ function renderFlow(
  * leading space (except the first) so a wrapping flex row breaks at word
  * boundaries the same way native text wrapping would. */
 function splitWords(s: string): string[] {
-  const parts = s.split(' ');
+  // A left-to-right run like "3 m" or "2 kg" stays ONE flow item: split at
+  // its space, the RTL flex row would lay "3" and "m" out right-to-left and
+  // show "m 3". isolateLtrRuns wraps each such run in LRI…PDI; the spaces
+  // inside it are swapped for no-break spaces so the split below skips them.
+  const text = isolateLtrRuns(s).replace(new RegExp(`${LRI}[^${PDI}]*${PDI}`, 'g'), (run) => run.replace(/ /g, ' '));
+  const parts = text.split(' ');
   return parts.map((w, i) => (i === 0 ? w : ` ${w}`)).filter((w) => w !== '');
+}
+
+// A number with its unit ("3 m", "9.8 m/s²", "2 kg") or any multi-word
+// English phrase inside an Arabic sentence. Left alone, the bidi algorithm
+// treats the digits as part of the surrounding right-to-left text and the
+// unit lands on the wrong side ("m 3"). Matches only runs that contain a
+// space; a single token like "3m" or "kg" already displays correctly.
+const LTR_RUN_RE = /[0-9A-Za-z][0-9A-Za-z.,\/^²³°µΩ%·×*+=()' -]*[0-9A-Za-z²³°%)]/g;
+
+/** Wraps every multi-word left-to-right run of an Arabic string in an LTR
+ * isolate (LRI…PDI) so it reads in its own order. Strings with no Arabic
+ * are returned unchanged. */
+function isolateLtrRuns(s: string): string {
+  if (!RTL_CHAR_RE.test(s)) return s;
+  return s.replace(LTR_RUN_RE, (run) => (/\s/.test(run) ? `${LRI}${run}${PDI}` : run));
 }
 
 /** Flattens a prose block's nodes back into one plain string — used only
@@ -377,7 +397,7 @@ function renderNode(node: InlineNode, idx: number, color: string, fontSize: numb
     const bold = node.bold || defaultBold;
     return (
       <Text key={idx} style={{ color }}>
-        {splitLatinRuns(node.value).map((r, j) => (
+        {splitLatinRuns(isolateLtrRuns(node.value)).map((r, j) => (
           <Text key={j} style={{ fontFamily: r.latin ? (bold ? fonts.serifBold : fonts.serif) : bold ? fonts.bold : fonts.regular }}>
             {r.text}
           </Text>
