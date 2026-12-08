@@ -26,6 +26,10 @@ const STRINGS = {
     startButton: 'ابدأ الامتحان',
     resumeButton: 'كمّل الامتحان',
     retakeButton: 'أعد المحاولة',
+    practiceAgainButton: 'حل الامتحان تاني',
+    pendingNotice: 'محاولتك الأخيرة مستنية تصحيح المستر. النتيجة هتظهر أول ما يصححها.',
+    viewPendingButton: 'شوف محاولتك',
+    newAttemptButton: 'ابدأ محاولة جديدة',
     ruleQuestions: (n: number) => `${n} سؤال`,
     ruleTime: (m: number) => `${m} دقيقة`,
     ruleNoTime: 'من غير وقت محدد',
@@ -101,6 +105,10 @@ const STRINGS = {
     startButton: 'Start exam',
     resumeButton: 'Resume exam',
     retakeButton: 'Retake',
+    practiceAgainButton: 'Take it again',
+    pendingNotice: 'Your last attempt is waiting for your teacher to grade it. The result shows up as soon as they do.',
+    viewPendingButton: 'View your attempt',
+    newAttemptButton: 'Start a new attempt',
     ruleQuestions: (n: number) => `${n} questions`,
     ruleTime: (m: number) => `${m} min`,
     ruleNoTime: 'No time limit',
@@ -823,6 +831,19 @@ function IntroView({
   const resuming = !!status.in_progress_attempt_id;
   const canStart = status.can_start !== false;
   const history = status.history ?? [];
+  // An attempt still waiting for the teacher to grade its essays: the main
+  // action becomes "view it", and starting another attempt is a quieter
+  // secondary option — "Retake" here read as if the attempt had failed.
+  const pendingAttempt = resuming ? undefined : history.find((h) => h.pending_review);
+  const startLabel = resuming
+    ? t.resumeButton
+    : pendingAttempt
+      ? t.newAttemptButton
+      : status.passed
+        ? t.practiceAgainButton
+        : history.length
+          ? t.retakeButton
+          : t.startButton;
   const blockedText =
     status.blocked_reason === 'max_attempts'
       ? t.blockedMax
@@ -868,12 +889,27 @@ function IntroView({
 
         {status.time_limit_minutes && canStart && !resuming ? <Text style={styles.timeWarning}>{t.timeWarning}</Text> : null}
 
-        {canStart ? (
+        {pendingAttempt ? (
+          <>
+            <View style={styles.pendingNotice}>
+              <Ionicons name="hourglass-outline" size={16} color={colors.accent} />
+              <Text style={styles.pendingNoticeText}>{t.pendingNotice}</Text>
+            </View>
+            <PressableScale style={styles.startWrap} onPress={() => onOpenResult(pendingAttempt.attempt_id)}>
+              <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.startButton}>
+                <Text style={styles.startButtonText}>{t.viewPendingButton}</Text>
+              </LinearGradient>
+            </PressableScale>
+            {canStart ? (
+              <Pressable style={styles.secondaryStart} onPress={onStart} hitSlop={6} accessibilityRole="button">
+                <Text style={styles.secondaryStartText}>{startLabel}</Text>
+              </Pressable>
+            ) : null}
+          </>
+        ) : canStart ? (
           <PressableScale style={styles.startWrap} onPress={onStart}>
             <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.startButton}>
-              <Text style={styles.startButtonText}>
-                {resuming ? t.resumeButton : status.passed || history.length ? t.retakeButton : t.startButton}
-              </Text>
+              <Text style={styles.startButtonText}>{startLabel}</Text>
             </LinearGradient>
           </PressableScale>
         ) : blockedText ? (
@@ -1010,6 +1046,21 @@ const styles = StyleSheet.create({
   startWrap: { marginTop: spacing.lg, alignSelf: 'stretch' },
   startButton: { borderRadius: radius.pill, paddingVertical: 16, alignItems: 'center' },
   startButtonText: { color: colors.onPrimary, fontSize: 16, fontFamily: fonts.bold },
+  pendingNotice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    alignSelf: 'stretch',
+    backgroundColor: `${colors.accent}14`,
+    borderColor: `${colors.accent}55`,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
+  pendingNoticeText: { flex: 1, color: colors.text, fontFamily: fonts.medium, fontSize: 13, lineHeight: 20 },
+  secondaryStart: { alignSelf: 'center', marginTop: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, minHeight: 44, justifyContent: 'center' },
+  secondaryStartText: { color: colors.primary, fontFamily: fonts.semiBold, fontSize: 14 },
   blockedBox: {
     marginTop: spacing.lg,
     alignSelf: 'stretch',

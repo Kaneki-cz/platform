@@ -2,19 +2,20 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useState } from 'react';
-import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale, springs } from '@/components/motion';
-import { colors, gradientBrand, radius } from '@/constants/theme';
+import { colors, fonts, gradientBrand, radius } from '@/constants/theme';
+import { IS_RTL } from '@/lib/rtl';
 
 /**
  * Custom floating bottom tab bar — 2026 redesign pass. Replaces the default
  * React Navigation bar (a flat, edge-to-edge rectangle) with a pill-shaped
  * bar that floats above the screen content, plus a gradient-tinted capsule
- * behind whichever tab is active (only the active tab shows its label — the
- * others stay icon-only, dimmed). See constants/theme.ts's `gradientBrand`
+ * behind whichever tab is active. Every tab shows its label under its icon
+ * (icon-only tabs were hard to tell apart); the active one is coloured. See constants/theme.ts's `gradientBrand`
  * comment for why cyan->violet specifically.
  *
  * Still driven entirely by the <Tabs.Screen> options set up in _layout.tsx
@@ -38,7 +39,10 @@ export function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps)
 
   useEffect(() => {
     if (!itemWidth) return;
-    pillX.value = withSpring(state.index * (itemWidth + ITEM_GAP), springs.glide);
+    // Under RTL the slots run right-to-left (and the pill is anchored on the
+    // right), but translateX is not mirrored — so it moves the other way.
+    const offset = state.index * (itemWidth + ITEM_GAP);
+    pillX.value = withSpring(IS_RTL ? -offset : offset, springs.glide);
   }, [state.index, itemWidth, pillX]);
 
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: pillX.value }] }));
@@ -70,18 +74,21 @@ export function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps)
           };
 
           return (
-            <PressableScale key={route.key} onPress={onPress} style={styles.item} hitSlop={6} scaleTo={0.9}>
+            <PressableScale
+              key={route.key}
+              onPress={onPress}
+              style={styles.item}
+              hitSlop={6}
+              scaleTo={0.9}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={label}
+            >
               <View style={styles.itemInner}>
                 {icon}
-                {focused ? (
-                  <Animated.Text
-                    entering={FadeIn.duration(220).delay(90)}
-                    style={styles.activeLabel}
-                    numberOfLines={1}
-                  >
-                    {label}
-                  </Animated.Text>
-                ) : null}
+                <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
+                  {label}
+                </Text>
               </View>
             </PressableScale>
           );
@@ -127,11 +134,10 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1 },
   itemInner: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
+    gap: 3,
+    paddingVertical: 6,
   },
   // One shared capsule that slides under whichever tab is active (see
   // AppTabBar's pillX) instead of popping in/out per tab.
@@ -145,5 +151,6 @@ const styles = StyleSheet.create({
     borderColor: `${colors.primary}59`,
     overflow: 'hidden',
   },
-  activeLabel: { color: colors.primary, fontSize: 11.5, fontWeight: '700' },
+  label: { color: colors.textMuted, fontSize: 11, fontFamily: fonts.medium },
+  labelActive: { color: colors.primary, fontFamily: fonts.bold },
 });

@@ -28,12 +28,11 @@ function TabIcon({ source, focused }: { source: number; focused: boolean }) {
   );
 }
 
-// "Omega" is this app's AI Assistant brand name/wordmark (see the tab's own
-// logo above) — kept as-is in both languages rather than translated, the
-// same way a product name normally would be.
+// The assistant tab keeps its Ω logo as the icon, but its label says what
+// it is ("المساعد") — "Omega" alone didn't tell students what the tab does.
 const TITLES = {
-  ar: { home: 'الرئيسية', courses: 'الكورسات', assistant: 'Omega', profile: 'حسابي' },
-  en: { home: 'Home', courses: 'Courses', assistant: 'Omega', profile: 'Profile' },
+  ar: { home: 'الرئيسية', courses: 'الكورسات', assistant: 'المساعد', profile: 'حسابي' },
+  en: { home: 'Home', courses: 'Courses', assistant: 'Assistant', profile: 'Profile' },
 };
 
 export default function TabsLayout() {
