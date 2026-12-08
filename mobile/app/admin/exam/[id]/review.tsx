@@ -16,7 +16,7 @@ type Tab = 'pending' | 'reviewed';
 
 function formatWhen(iso: string | null): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -63,8 +63,8 @@ export default function ExamReviewScreen() {
     }
     if (finalScore != null) {
       Alert.alert(
-        'Attempt fully graded',
-        `${item.student_name || item.student_email}: ${Math.round(finalScore)}% — ${passed ? 'passed' : 'not passed'}.`,
+        'المحاولة اتصححت بالكامل',
+        `${item.student_name || item.student_email}: ${Math.round(finalScore)}% — ${passed ? 'ناجح' : 'مش ناجح'}.`,
       );
     }
   };
@@ -80,7 +80,7 @@ export default function ExamReviewScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === t }}
           >
-            <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>{t === 'pending' ? 'To grade' : 'Graded'}</Text>
+            <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>{t === 'pending' ? 'للتصحيح' : 'اتصحح'}</Text>
           </Pressable>
         ))}
       </View>
@@ -88,9 +88,9 @@ export default function ExamReviewScreen() {
       {failed ? (
         <View style={styles.center}>
           <Ionicons name="cloud-offline-outline" size={28} color={colors.textMuted} />
-          <Text style={styles.empty}>Couldn't load answers.</Text>
+          <Text style={styles.empty}>مقدرناش نحمّل الإجابات.</Text>
           <Pressable style={styles.retry} onPress={() => load(tab)}>
-            <Text style={styles.retryText}>Try again</Text>
+            <Text style={styles.retryText}>حاول تاني</Text>
           </Pressable>
         </View>
       ) : items === null ? (
@@ -108,8 +108,7 @@ export default function ExamReviewScreen() {
           ListHeaderComponent={
             items.length ? (
               <Text style={styles.count}>
-                {items.length} {tab === 'pending' ? 'answer' : 'graded answer'}
-                {items.length === 1 ? '' : 's'}
+                {items.length} {tab === 'pending' ? 'إجابة مستنية' : 'إجابة متصححة'}
               </Text>
             ) : null
           }
@@ -122,7 +121,7 @@ export default function ExamReviewScreen() {
             <View style={styles.center}>
               <Ionicons name={tab === 'pending' ? 'checkmark-done-outline' : 'document-text-outline'} size={30} color={colors.textFaint} />
               <Text style={styles.empty}>
-                {tab === 'pending' ? 'All caught up — no essay answers waiting.' : 'Nothing graded yet.'}
+                {tab === 'pending' ? 'خلصت كله — مفيش إجابات مقالية مستنية.' : 'لسه مفيش حاجة اتصححت.'}
               </Text>
             </View>
           }
@@ -149,7 +148,7 @@ function ReviewCard({
 
   const save = async () => {
     if (points == null) {
-      setError('Pick how many points this answer gets.');
+      setError('اختار الإجابة دي تاخد كام درجة.');
       return;
     }
     setSaving(true);
@@ -158,7 +157,7 @@ function ReviewCard({
       const r = await reviewEssayAnswer(item.question_attempt_id, points, comment.trim());
       onGraded(item, points, comment.trim(), r.attempt_finalized ? r.attempt_score_percent : null, r.attempt_passed);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Saving failed. Try again.');
+      setError(e instanceof ApiError ? e.message : 'الحفظ فشل. حاول تاني.');
     } finally {
       setSaving(false);
     }
@@ -187,18 +186,18 @@ function ReviewCard({
       ) : null}
 
       {item.answer_image_url ? (
-        <Pressable onPress={() => setZoom(true)} accessibilityRole="imagebutton" accessibilityLabel="Open the student's solution photo">
-          <Text style={styles.answerLabel}>Student's solution (tap to zoom)</Text>
+        <Pressable onPress={() => setZoom(true)} accessibilityRole="imagebutton" accessibilityLabel="افتح صورة حل الطالب">
+          <Text style={styles.answerLabel}>حل الطالب (اضغط للتكبير)</Text>
           <Image source={{ uri: item.answer_image_url }} style={styles.answerPhoto} resizeMode="contain" />
         </Pressable>
       ) : item.submitted_answer.startsWith('b2:') ? (
         <View style={styles.answerBox}>
-          <Text style={styles.answerLabel}>Student's solution</Text>
-          <Text style={styles.empty}>The photo link couldn't be loaded — pull to refresh.</Text>
+          <Text style={styles.answerLabel}>حل الطالب</Text>
+          <Text style={styles.empty}>مقدرناش نفتح الصورة — اسحب لتحت للتحديث.</Text>
         </View>
       ) : (
         <View style={styles.answerBox}>
-          <Text style={styles.answerLabel}>Student's answer</Text>
+          <Text style={styles.answerLabel}>إجابة الطالب</Text>
           <MathText text={item.submitted_answer} color={colors.text} fontSize={15} />
         </View>
       )}
@@ -207,7 +206,7 @@ function ReviewCard({
       {item.model_answer ? (
         <Pressable style={styles.modelToggle} onPress={() => setShowModel((v) => !v)} hitSlop={6}>
           <Ionicons name={showModel ? 'chevron-up' : 'chevron-down'} size={14} color={colors.primary} />
-          <Text style={styles.modelToggleText}>{showModel ? 'Hide' : 'Show'} model answer</Text>
+          <Text style={styles.modelToggleText}>{showModel ? 'إخفاء' : 'إظهار'} الإجابة النموذجية</Text>
         </Pressable>
       ) : null}
       {showModel && item.model_answer ? (
@@ -216,7 +215,7 @@ function ReviewCard({
         </View>
       ) : null}
 
-      <Text style={styles.sectionLabel}>Points</Text>
+      <Text style={styles.sectionLabel}>الدرجات</Text>
       <View style={styles.pointsRow}>
         <PointChip label="✕ 0" active={points === 0} tone="bad" onPress={() => setPoints(0)} />
         {options.slice(1, -1).map((n) => (
@@ -232,7 +231,7 @@ function ReviewCard({
 
       <TextInput
         style={styles.comment}
-        placeholder="Comment for the student (optional)"
+        placeholder="تعليق للطالب (اختياري)"
         placeholderTextColor={colors.textFaint}
         value={comment}
         onChangeText={setComment}

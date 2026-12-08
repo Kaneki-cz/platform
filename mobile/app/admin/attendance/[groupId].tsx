@@ -73,7 +73,7 @@ export default function AttendanceScannerScreen() {
         .catch((e) => {
           // eslint-disable-next-line no-console
           console.error('scanAttendance failed:', e instanceof ApiError ? { status: e.status, message: e.message } : e);
-          setFeedback({ kind: 'error', message: e instanceof ApiError ? e.message : 'Something went wrong.' });
+          setFeedback({ kind: 'error', message: e instanceof ApiError ? e.message : 'حصلت مشكلة.' });
         })
         .finally(() => {
           setTimeout(() => setScanning(true), 1200);
@@ -93,9 +93,9 @@ export default function AttendanceScannerScreen() {
   if (!permission.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.permissionText}>Camera access is needed to scan attendance codes.</Text>
+        <Text style={styles.permissionText}>محتاجين إذن الكاميرا عشان نقرأ أكواد الحضور.</Text>
         <Pressable style={styles.permissionButton} onPress={requestPermission}>
-          <Text style={styles.permissionButtonText}>Grant camera access</Text>
+          <Text style={styles.permissionButtonText}>اسمح بالكاميرا</Text>
         </Pressable>
       </View>
     );
@@ -103,7 +103,7 @@ export default function AttendanceScannerScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.groupTitle}>{groupName || 'Group'}</Text>
+      <Text style={styles.groupTitle}>{groupName || 'المجموعة'}</Text>
 
       <View style={styles.cameraWrap}>
         <CameraView
@@ -124,16 +124,16 @@ export default function AttendanceScannerScreen() {
           <Text style={styles.feedbackText}>
             {feedback.kind === 'success'
               ? feedback.alreadyMarked
-                ? `✓ ${feedback.name} — already marked today`
-                : `✓ ${feedback.name} — marked present`
+                ? `✓ ${feedback.name} — متسجّل النهارده قبل كده`
+                : `✓ ${feedback.name} — اتسجّل حضوره`
               : `✕ ${feedback.message}`}
           </Text>
         </View>
       ) : (
-        <Text style={styles.hint}>Point the camera at a student's QR code on their profile screen.</Text>
+        <Text style={styles.hint}>وجّه الكاميرا على كود QR في صفحة الطالب الشخصية.</Text>
       )}
 
-      <Text style={styles.presentTitle}>Present today ({present.length})</Text>
+      <Text style={styles.presentTitle}>الحاضرين النهارده ({present.length})</Text>
       {loadingPresent ? (
         <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />
       ) : (
@@ -141,14 +141,14 @@ export default function AttendanceScannerScreen() {
           data={present}
           keyExtractor={(row) => row.user_id}
           style={styles.presentList}
-          ListEmptyComponent={<Text style={styles.empty}>No one scanned yet.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>لسه محدش اتسجّل.</Text>}
           renderItem={({ item }) => (
             <View style={styles.presentRow}>
               <Text style={styles.presentName} numberOfLines={1}>
                 {item.full_name || item.email}
               </Text>
               <Text style={styles.presentTime}>
-                {new Date(item.scanned_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {new Date(item.scanned_at).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })}
               </Text>
             </View>
           )}

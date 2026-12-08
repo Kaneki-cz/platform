@@ -1,4 +1,4 @@
-import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
+import { ReadexPro_400Regular, ReadexPro_500Medium, ReadexPro_600SemiBold, ReadexPro_700Bold, useFonts } from '@expo-google-fonts/readex-pro';
 import {
   STIXTwoText_400Regular,
   STIXTwoText_400Regular_Italic,
@@ -11,7 +11,7 @@ import * as Updates from 'expo-updates';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Text, TextInput } from 'react-native';
+import { I18nManager, Text, TextInput } from 'react-native';
 
 import { AuthGate } from '@/components/AuthGate';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -20,14 +20,14 @@ import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { colors, fonts } from '@/constants/theme';
 
 // Best-effort app-wide default: every <Text>/<TextInput> that doesn't set
-// its own fontFamily picks up Cairo instead of the platform default
+// its own fontFamily picks up Readex Pro instead of the platform default
 // (Roboto/San Francisco). This relies on React still reading a host
 // component's `defaultProps` — React 19 dropped that for plain *function*
 // components, so depending on how RN 0.86 implements Text/TextInput
 // internally this may silently no-op on some screens rather than error;
 // it's still worth setting since it costs nothing when it doesn't apply.
 // MathText.tsx (every question/answer) and the exam/quiz screens set
-// fontFamily explicitly too, so those specific reading surfaces get Cairo
+// fontFamily explicitly too, so those specific reading surfaces get Readex Pro
 // either way, independent of whether this global default takes.
 function applyDefaultFont() {
   // @ts-ignore — RN's own typings don't declare defaultProps on these.
@@ -90,7 +90,7 @@ function RootStack() {
       <Stack.Screen name="admin" />
       <Stack.Screen
         name="server-settings"
-        options={{ headerShown: true, title: 'Server Connection', presentation: 'modal' }}
+        options={{ headerShown: true, title: language === 'ar' ? 'الاتصال بالسيرفر' : 'Server Connection', presentation: 'modal' }}
       />
     </Stack>
   );
@@ -107,6 +107,18 @@ export default function RootLayout() {
   // continue with the currently-installed bundle.
   const [updateChecked, setUpdateChecked] = useState(false);
   useEffect(() => {
+    // The UI is Arabic, so the whole layout runs right-to-left. forceRTL
+    // only takes effect after a JS reload, so the first launch on a new
+    // bundle flips the flag and reloads once; every launch after that
+    // already starts in RTL and skips this.
+    if (!I18nManager.isRTL) {
+      I18nManager.allowRTL(true);
+      I18nManager.forceRTL(true);
+      if (!__DEV__) {
+        Updates.reloadAsync().catch(() => {});
+        return;
+      }
+    }
     if (__DEV__) {
       // expo-updates doesn't run in the Metro dev server — skip.
       setUpdateChecked(true);
@@ -127,10 +139,10 @@ export default function RootLayout() {
   }, []);
 
   const [fontsLoaded] = useFonts({
-    Cairo_400Regular,
-    Cairo_500Medium,
-    Cairo_600SemiBold,
-    Cairo_700Bold,
+    ReadexPro_400Regular,
+    ReadexPro_500Medium,
+    ReadexPro_600SemiBold,
+    ReadexPro_700Bold,
     // STIX Two Text — a serif face designed for scientific/math typesetting
     // (strong, unambiguous serifs — the capital I reads with clear top/
     // bottom bars, not a bare stroke) used for any English/Latin run (see
@@ -152,7 +164,7 @@ export default function RootLayout() {
 
   // Hold the whole app on a blank/background-colored frame (rather than
   // partially rendering in the system default font, then flashing to
-  // Cairo) until the font files are ready — this only ever blocks for a
+  // Readex Pro) until the font files are ready — this only ever blocks for a
   // moment on first cold start, since expo-font caches the loaded fonts.
   // Hold rendering until both the update check AND fonts are ready.
   // If an update was found, reloadAsync already fired and we never reach here.

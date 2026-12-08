@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/cairo": "^0.4.2",
+    "@expo-google-fonts/readex-pro": "^0.4.1",
     "@expo-google-fonts/stix-two-text": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "expo": "~57.0.18",

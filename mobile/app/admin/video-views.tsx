@@ -39,7 +39,7 @@ export default function VideoViewLimitsScreen() {
     setLoadingViews(true);
     listUserLessonViews(userId)
       .then(setViews)
-      .catch(() => setError('Could not load this student’s view history.'))
+      .catch(() => setError('مقدرناش نحمّل سجل مشاهدات الطالب ده.'))
       .finally(() => setLoadingViews(false));
   }, []);
 
@@ -65,7 +65,7 @@ export default function VideoViewLimitsScreen() {
       const updated = await resetLessonViews(selectedUser.id, lessonId);
       setViews((prev) => prev.map((v) => (v.lesson_id === lessonId ? updated : v)));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSaving(false);
     }
@@ -87,7 +87,7 @@ export default function VideoViewLimitsScreen() {
     if (!selectedUser) return;
     const parsed = Number(bonusValue.trim());
     if (!Number.isInteger(parsed) || parsed <= 0) {
-      setError('Enter a whole number greater than 0.');
+      setError('اكتب رقم صحيح أكبر من 0.');
       return;
     }
     setSaving(true);
@@ -96,7 +96,7 @@ export default function VideoViewLimitsScreen() {
       setViews((prev) => prev.map((v) => (v.lesson_id === lessonId ? updated : v)));
       cancelBonus();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSaving(false);
     }
@@ -112,13 +112,13 @@ export default function VideoViewLimitsScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.hint}>
-          Search for a student to see the capped lectures they've opened, and fix up their view count if they hit
-          the limit by mistake (e.g. an accidental reload).
+          ابحث عن طالب عشان تشوف المحاضرات المحدودة اللي فتحها، وتصلّح عدد مشاهداته لو خلّص الحد بالغلط
+          (زي إعادة تحميل من غير قصد).
         </Text>
         <TextInput
           style={styles.search}
-          placeholder="Search by name or email..."
-          placeholderTextColor="#9ca3af"
+          placeholder="ابحث بالاسم أو الإيميل..."
+          placeholderTextColor={colors.textFaint}
           value={search}
           onChangeText={setSearch}
           autoCapitalize="none"
@@ -133,10 +133,10 @@ export default function VideoViewLimitsScreen() {
                 <Text style={styles.name}>{item.full_name || item.email}</Text>
                 <Text style={styles.email}>{item.email}</Text>
               </View>
-              <Text style={styles.cardArrow}>›</Text>
+              <Text style={styles.cardArrow}>‹</Text>
             </Pressable>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>No accounts match that search.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>مفيش حسابات بالاسم ده.</Text>}
         />
       </View>
     );
@@ -145,7 +145,7 @@ export default function VideoViewLimitsScreen() {
   return (
     <View style={styles.container}>
       <Pressable onPress={backToSearch} style={styles.backRow}>
-        <Text style={styles.backText}>‹ Back to search</Text>
+        <Text style={styles.backText}>› رجوع للبحث</Text>
       </Pressable>
       <Text style={styles.studentName}>{selectedUser.full_name || selectedUser.email}</Text>
       <Text style={styles.email}>{selectedUser.email}</Text>
@@ -170,8 +170,8 @@ export default function VideoViewLimitsScreen() {
                     <Text style={styles.limitValue}>
                       {item.view_count}/{item.views_allowed}
                     </Text>
-                    {item.bonus_views > 0 ? <Text style={styles.bonusTag}>+{item.bonus_views} bonus</Text> : null}
-                    {item.view_limit_reached ? <Text style={styles.blockedTag}>blocked</Text> : null}
+                    {item.bonus_views > 0 ? <Text style={styles.bonusTag}>+{item.bonus_views} إضافي</Text> : null}
+                    {item.view_limit_reached ? <Text style={styles.blockedTag}>مقفول</Text> : null}
                   </View>
                 </View>
 
@@ -181,7 +181,7 @@ export default function VideoViewLimitsScreen() {
                       style={styles.editInput}
                       keyboardType="number-pad"
                       placeholder="+2"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={colors.textFaint}
                       value={bonusValue}
                       onChangeText={setBonusValue}
                       autoFocus
@@ -194,20 +194,20 @@ export default function VideoViewLimitsScreen() {
                       {saving ? (
                         <ActivityIndicator color={colors.onPrimary} />
                       ) : (
-                        <Text style={styles.saveButtonText}>Grant</Text>
+                        <Text style={styles.saveButtonText}>إضافة</Text>
                       )}
                     </Pressable>
                     <Pressable onPress={cancelBonus} disabled={saving}>
-                      <Text style={styles.cancelText}>Cancel</Text>
+                      <Text style={styles.cancelText}>إلغاء</Text>
                     </Pressable>
                   </View>
                 ) : (
                   <View style={styles.actionRow}>
                     <Pressable onPress={() => startBonus(item.lesson_id)} disabled={saving}>
-                      <Text style={styles.bonusText}>Grant extra views</Text>
+                      <Text style={styles.bonusText}>زوّد مرات مشاهدة</Text>
                     </Pressable>
                     <Pressable onPress={() => onReset(item.lesson_id)} disabled={saving}>
-                      <Text style={styles.resetText}>Reset to 0</Text>
+                      <Text style={styles.resetText}>صفّر العداد</Text>
                     </Pressable>
                   </View>
                 )}
@@ -216,7 +216,7 @@ export default function VideoViewLimitsScreen() {
           }}
           ListEmptyComponent={
             <Text style={styles.empty}>
-              This student hasn't opened any view-limited lecture yet — nothing to manage.
+              الطالب ده لسه مفتحش أي محاضرة ليها حد مشاهدة — مفيش حاجة تتعدّل.
             </Text>
           }
         />

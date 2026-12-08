@@ -10,13 +10,13 @@ function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  return m > 0 ? `${m} د ${s} ث` : `${s} ث`;
 }
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ar-EG-u-nu-latn', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 // A student's own account name/email may not be what actually identifies
@@ -298,21 +298,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.text,
     fontFamily: fonts.medium,
-    textAlign: 'right',
     marginBottom: 6,
   },
 
   sectionLabelRow: { marginTop: 26, marginBottom: 12 },
   sectionLabel: { fontSize: 11, color: colors.textFaint, fontFamily: fonts.semiBold, letterSpacing: 0.6 },
 
-  summary: { fontSize: 12, color: colors.textFaint, fontFamily: fonts.medium, marginBottom: 4, textAlign: 'right' },
+  summary: { fontSize: 12, color: colors.textFaint, fontFamily: fonts.medium, marginBottom: 4 },
 
   examBlock: { paddingTop: 18, borderTopWidth: 1, borderTopColor: colors.border },
   examBlockFirst: { paddingTop: 0, borderTopWidth: 0 },
   examHeaderRow: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 4 },
-  examTitle: { fontSize: 14, color: colors.text, fontFamily: fonts.bold, flex: 1, textAlign: 'right' },
+  examTitle: { fontSize: 14, color: colors.text, fontFamily: fonts.bold, flex: 1 },
   examMeta: { fontSize: 11, color: colors.textFaint, marginStart: 8 },
-  examEmpty: { fontSize: 12, color: colors.textFaint, textAlign: 'right', marginTop: 6 },
+  examEmpty: { fontSize: 12, color: colors.textFaint, marginTop: 6 },
 
   attemptRow: {
     flexDirection: 'row',
@@ -323,8 +322,8 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   attemptRowFirst: { borderTopWidth: 0 },
-  attemptName: { fontSize: 13, color: colors.text, fontFamily: fonts.bold, textAlign: 'right' },
-  attemptMeta: { fontSize: 10.5, color: colors.textFaint, marginTop: 2, textAlign: 'right' },
+  attemptName: { fontSize: 13, color: colors.text, fontFamily: fonts.bold },
+  attemptMeta: { fontSize: 10.5, color: colors.textFaint, marginTop: 2 },
   scoreBlock: { alignItems: 'flex-end' },
   attemptScore: { fontSize: 15, fontFamily: fonts.bold },
   attemptScorePercent: { fontSize: 10, color: colors.textFaint, fontFamily: fonts.medium, marginTop: 1 },
@@ -334,11 +333,11 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.border },
   rowFirst: { paddingTop: 0, borderTopWidth: 0 },
   rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  name: { fontSize: 14, color: colors.text, fontFamily: fonts.bold, textAlign: 'right' },
-  email: { fontSize: 11, color: colors.textFaint, marginTop: 2, textAlign: 'right' },
+  name: { fontSize: 14, color: colors.text, fontFamily: fonts.bold },
+  email: { fontSize: 11, color: colors.textFaint, marginTop: 2 },
   stats: { alignItems: 'flex-end', gap: 3 },
   statText: { fontSize: 11, color: colors.textMuted, fontFamily: fonts.medium },
   statTextWarn: { color: colors.accent, fontFamily: fonts.bold },
-  gapLine: { fontSize: 11, color: colors.textMuted, marginTop: 8, textAlign: 'right', lineHeight: 16 },
-  skipLine: { fontSize: 11, color: colors.danger, marginTop: 8, textAlign: 'right', fontFamily: fonts.bold },
+  gapLine: { fontSize: 11, color: colors.textMuted, marginTop: 8, lineHeight: 16 },
+  skipLine: { fontSize: 11, color: colors.danger, marginTop: 8, fontFamily: fonts.bold },
 });

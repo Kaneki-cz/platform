@@ -16,13 +16,13 @@ function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  return m > 0 ? `${m} د ${s} ث` : `${s} ث`;
 }
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ar-EG-u-nu-latn', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -58,7 +58,7 @@ export default function ExamAttemptsScreen() {
     return (
       <View style={[styles.container, styles.centered, { padding: spacing.xl }]}>
         <Text style={styles.empty}>
-          No completed attempts yet — this fills in automatically once a student finishes this exam.
+          لسه مفيش محاولات مكتملة — القائمة هتتملي لوحدها لما طالب يخلّص الامتحان.
         </Text>
       </View>
     );
@@ -78,9 +78,8 @@ export default function ExamAttemptsScreen() {
         <>
           <Text style={styles.title}>{data.exam_title}</Text>
           <Text style={styles.summary}>
-            {data.attempts.length} completed attempt{data.attempts.length === 1 ? '' : 's'} · {data.question_count}{' '}
-            question{data.question_count === 1 ? '' : 's'}
-            {fastCount > 0 ? ` · ${fastCount} flagged as suspiciously fast` : ''}
+            {data.attempts.length} محاولة مكتملة · {data.question_count} سؤال
+            {fastCount > 0 ? ` · ${fastCount} سريعة بشكل مريب` : ''}
           </Text>
           <GradeEssaysBanner examId={id} count={pendingCount} style={{ marginBottom: spacing.md }} />
         </>
@@ -116,7 +115,7 @@ function AttemptRow({ attempt, examId }: { attempt: ExamAttemptRow; examId: stri
           >
             {attempt.pending_review ? '…' : attempt.score_percent != null ? `${Math.round(attempt.score_percent)}%` : '—'}
           </Text>
-          <Text style={styles.scoreLabel}>{attempt.pending_review ? 'to grade' : attempt.passed ? 'passed' : 'failed'}</Text>
+          <Text style={styles.scoreLabel}>{attempt.pending_review ? 'للتصحيح' : attempt.passed ? 'ناجح' : 'راسب'}</Text>
         </View>
       </View>
       <View style={styles.rowMeta}>
@@ -124,7 +123,7 @@ function AttemptRow({ attempt, examId }: { attempt: ExamAttemptRow; examId: stri
         <Text style={styles.metaText}>{formatDateTime(attempt.submitted_at)}</Text>
         {attempt.is_fast ? (
           <View style={styles.fastTag}>
-            <Text style={styles.fastTagText}>⚠ suspiciously fast</Text>
+            <Text style={styles.fastTagText}>⚠ سريع بشكل مريب</Text>
           </View>
         ) : null}
       </View>

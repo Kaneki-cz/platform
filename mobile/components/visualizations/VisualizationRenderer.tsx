@@ -27,7 +27,7 @@ export function VisualizationRenderer({ visualization }: { visualization: Visual
     case 'free_body_diagram':
       return <FreeBodyDiagram data={visualization.data as any} />;
     case 'graph':
-      return <KeyValueCard title="Result" data={visualization.data} />;
+      return <KeyValueCard title="النتيجة" data={visualization.data} />;
     default:
       return <KeyValueCard title={visualization.type} data={visualization.data} />;
   }
@@ -98,7 +98,7 @@ function MotionDiagram({ data }: { data: { t: number[]; x: number[]; y: number[]
   return (
     <Animated.View entering={FadeIn.duration(300)} style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>Trajectory</Text>
+        <Text style={styles.cardTitle}>مسار الحركة</Text>
         <Pressable onPress={() => setRunId((r) => r + 1)} style={styles.chip} hitSlop={8}>
           <Text style={styles.chipText}>↻ Replay</Text>
         </Pressable>
@@ -142,9 +142,9 @@ function MotionDiagram({ data }: { data: { t: number[]; x: number[]; y: number[]
       </View>
       {last >= 1 ? (
         <View style={styles.statRow}>
-          <MiniStat label="Range" value={`${data.x[last].toFixed(2)} m`} />
-          <MiniStat label="Max height" value={`${Math.max(...data.y.slice(0, n)).toFixed(2)} m`} />
-          <MiniStat label="Flight time" value={`${data.t[last].toFixed(2)} s`} />
+          <MiniStat label="المدى الأفقي" value={`${data.x[last].toFixed(2)} m`} />
+          <MiniStat label="أقصى ارتفاع" value={`${Math.max(...data.y.slice(0, n)).toFixed(2)} m`} />
+          <MiniStat label="زمن الطيران" value={`${data.t[last].toFixed(2)} s`} />
         </View>
       ) : null}
     </Animated.View>
@@ -185,7 +185,7 @@ function FreeBodyDiagram({ data }: { data: { components: { fx: number; fy: numbe
 
   return (
     <Animated.View entering={FadeIn.duration(300)} style={styles.card}>
-      <Text style={styles.cardTitle}>Free-body diagram</Text>
+      <Text style={styles.cardTitle}>مخطط القوى</Text>
       <View style={{ alignItems: 'center' }}>
         <Svg width={FBD_SIZE} height={FBD_SIZE}>
           <Defs>

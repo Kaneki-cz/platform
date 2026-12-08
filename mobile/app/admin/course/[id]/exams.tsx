@@ -13,6 +13,7 @@ import {
 } from '@/lib/api';
 import { cardShadow, colors, fonts, radius, spacing } from '@/constants/theme';
 import type { CourseDetail, ExamAdmin } from '@/lib/types';
+import { FORWARD_CHEVRON } from '@/lib/rtl';
 
 // Exams' own dedicated section — previously a panel buried at the top of
 // the lecture editor (app/admin/course/[id]/index.tsx), now a proper
@@ -96,18 +97,18 @@ export default function ManageCourseExamsScreen() {
     const orderIndex = Number(examOrderIndex.trim());
     const passingPercent = Number(examPassingPercent.trim());
     if (!Number.isInteger(orderIndex)) {
-      setExamError('Order must be a whole number — this decides where the exam sits among the lectures.');
+      setExamError('الترتيب لازم يكون رقم صحيح — هو اللي بيحدد مكان الامتحان بين المحاضرات.');
       return;
     }
     if (!Number.isInteger(passingPercent) || passingPercent < 1 || passingPercent > 100) {
-      setExamError('Passing score must be a whole number between 1 and 100.');
+      setExamError('درجة النجاح لازم تكون رقم صحيح من 1 لـ 100.');
       return;
     }
     const timeLimit = parseOptionalLimit(examTimeLimit);
     const maxAttempts = parseOptionalLimit(examMaxAttempts);
     const cooldown = parseOptionalLimit(examCooldown);
     if (timeLimit === undefined || maxAttempts === undefined || cooldown === undefined) {
-      setExamError('Time limit, attempts and wait time must be whole numbers above 0, or left empty for no limit.');
+      setExamError('الوقت وعدد المحاولات ووقت الانتظار لازم يكونوا أرقام صحيحة أكبر من 0، أو سيبهم فاضيين من غير حد.');
       return;
     }
     const rules = {
@@ -140,7 +141,7 @@ export default function ManageCourseExamsScreen() {
       resetExamForm();
       loadExams();
     } catch (e) {
-      setExamError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setExamError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setExamSubmitting(false);
     }
@@ -148,12 +149,12 @@ export default function ManageCourseExamsScreen() {
 
   const onDeleteExam = (exam: ExamAdmin) => {
     Alert.alert(
-      'Delete this exam?',
-      `"${exam.title}" and every question in it will be permanently deleted, and any lecture it was gating will unlock. This cannot be undone.`,
+      'تمسح الامتحان ده؟',
+      `هيتمسح "${exam.title}" بكل أسئلته نهائيًا، وأي محاضرة كان قافلها هتتفتح. مينفعش ترجّعه بعد كده.`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'إلغاء', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'مسح',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -161,7 +162,7 @@ export default function ManageCourseExamsScreen() {
               if (editingExamId === exam.id) resetExamForm();
               loadExams();
             } catch (e) {
-              Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+              Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
             }
           },
         },
@@ -185,12 +186,11 @@ export default function ManageCourseExamsScreen() {
               📘 {course.title}
             </Text>
           </View>
-          <Text style={styles.title}>Exams</Text>
+          <Text style={styles.title}>الامتحانات</Text>
           <Text style={styles.hint}>
-            Separate from a lecture's segment quizzes — an exam sits at a specific point among this chapter's
-            lectures (by "Order") and locks every lecture after it until a student scores at least the passing %.
-            Order works the same way lecture order does: an exam with order 15 sits between lectures ordered 10 and
-            20. Add the exam's actual questions from its own "Questions" screen after saving it here.
+            منفصل عن كويزات المحاضرات — الامتحان بيتحط في مكان محدد بين محاضرات الفصل (حسب "الترتيب")
+            وبيقفل كل المحاضرات اللي بعده لحد ما الطالب يجيب درجة النجاح أو أكتر. الترتيب زي ترتيب المحاضرات:
+            امتحان ترتيبه 15 بيبقى بين المحاضرة 10 والمحاضرة 20. ضيف أسئلة الامتحان من شاشة "الأسئلة" بعد ما تحفظه هنا.
           </Text>
           {examsLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 4, marginBottom: 4 }} /> : null}
         </>
@@ -237,7 +237,7 @@ export default function ManageCourseExamsScreen() {
               <Text style={styles.reviewBannerText}>
                 {exam.pending_reviews} essay answer{exam.pending_reviews === 1 ? '' : 's'} to grade
               </Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.accent} />
+              <Ionicons name={FORWARD_CHEVRON} size={16} color={colors.accent} />
             </Pressable>
           ) : null}
           <View style={styles.cardActions}>
@@ -247,7 +247,7 @@ export default function ManageCourseExamsScreen() {
               hitSlop={6}
             >
               <Ionicons name="list-outline" size={14} color={colors.primary} />
-              <Text style={styles.actionButtonQuestionsText}>Questions</Text>
+              <Text style={styles.actionButtonQuestionsText}>الأسئلة</Text>
             </Pressable>
             <Pressable
               style={[styles.actionButton, styles.actionButtonAttempts]}
@@ -255,7 +255,7 @@ export default function ManageCourseExamsScreen() {
               hitSlop={6}
             >
               <Ionicons name="people-outline" size={14} color={colors.violet} />
-              <Text style={styles.actionButtonAttemptsText}>Attempts</Text>
+              <Text style={styles.actionButtonAttemptsText}>المحاولات</Text>
             </Pressable>
             <Pressable
               style={[styles.actionButton, styles.actionButtonStats]}
@@ -264,14 +264,14 @@ export default function ManageCourseExamsScreen() {
               accessibilityRole="button"
             >
               <Ionicons name="bar-chart-outline" size={14} color={colors.accent} />
-              <Text style={styles.actionButtonStatsText}>Stats</Text>
+              <Text style={styles.actionButtonStatsText}>الإحصائيات</Text>
             </Pressable>
             <Pressable
               style={[styles.actionButton, styles.actionButtonDelete]}
               onPress={() => onDeleteExam(exam)}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={`Delete ${exam.title}`}
+              accessibilityLabel={`مسح ${exam.title}`}
             >
               <Ionicons name="trash-outline" size={14} color={colors.danger} />
             </Pressable>
@@ -279,19 +279,19 @@ export default function ManageCourseExamsScreen() {
         </Pressable>
       )}
       ListEmptyComponent={
-        !examsLoading ? <Text style={styles.empty}>No exams in this chapter yet — add one below.</Text> : null
+        !examsLoading ? <Text style={styles.empty}>مفيش امتحانات في الفصل ده لسه — ضيف واحد تحت.</Text> : null
       }
       ListFooterComponent={
         <View style={[styles.formCard, { marginTop: exams.length ? 16 : 4 }]}>
           {editingExamId ? (
             <View style={styles.editBanner}>
-              <Text style={styles.editBannerText}>✏️ Editing "{examTitle || 'this exam'}"</Text>
+              <Text style={styles.editBannerText}>✏️ بتعدّل "{examTitle || 'الامتحان ده'}"</Text>
             </View>
           ) : (
-            <Text style={styles.formTitle}>➕ Add an exam</Text>
+            <Text style={styles.formTitle}>➕ إضافة امتحان</Text>
           )}
 
-          <Text style={styles.smallLabel}>Exam title</Text>
+          <Text style={styles.smallLabel}>عنوان الامتحان</Text>
           <TextInput
             style={styles.input}
             placeholder="e.g. Chapter 1 exam"
@@ -301,7 +301,7 @@ export default function ManageCourseExamsScreen() {
           />
           <View style={styles.examFieldsRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.smallLabel}>Order (among lectures)</Text>
+              <Text style={styles.smallLabel}>الترتيب (بين المحاضرات)</Text>
               <TextInput
                 style={styles.input}
                 keyboardType="number-pad"
@@ -310,7 +310,7 @@ export default function ManageCourseExamsScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.smallLabel}>Passing score (%)</Text>
+              <Text style={styles.smallLabel}>درجة النجاح (%)</Text>
               <TextInput
                 style={styles.input}
                 keyboardType="number-pad"
@@ -320,36 +320,36 @@ export default function ManageCourseExamsScreen() {
             </View>
           </View>
 
-          <Text style={styles.sectionLabel}>Rules</Text>
+          <Text style={styles.sectionLabel}>القواعد</Text>
           <View style={styles.examFieldsRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.smallLabel}>Time limit (min)</Text>
+              <Text style={styles.smallLabel}>الوقت (بالدقيقة)</Text>
               <TextInput
                 style={styles.input}
                 keyboardType="number-pad"
-                placeholder="None"
+                placeholder="من غير"
                 placeholderTextColor={colors.textFaint}
                 value={examTimeLimit}
                 onChangeText={setExamTimeLimit}
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.smallLabel}>Max attempts</Text>
+              <Text style={styles.smallLabel}>أقصى عدد محاولات</Text>
               <TextInput
                 style={styles.input}
                 keyboardType="number-pad"
-                placeholder="Unlimited"
+                placeholder="بلا حد"
                 placeholderTextColor={colors.textFaint}
                 value={examMaxAttempts}
                 onChangeText={setExamMaxAttempts}
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.smallLabel}>Wait between (min)</Text>
+              <Text style={styles.smallLabel}>انتظار بين المحاولات (دقيقة)</Text>
               <TextInput
                 style={styles.input}
                 keyboardType="number-pad"
-                placeholder="None"
+                placeholder="من غير"
                 placeholderTextColor={colors.textFaint}
                 value={examCooldown}
                 onChangeText={setExamCooldown}
@@ -357,20 +357,20 @@ export default function ManageCourseExamsScreen() {
             </View>
           </View>
           <ToggleRow
-            label="Shuffle question order"
-            hint="Each student, each attempt gets a different order."
+            label="لخبطة ترتيب الأسئلة"
+            hint="كل طالب في كل محاولة ياخد ترتيب مختلف."
             value={examShuffleQuestions}
             onChange={setExamShuffleQuestions}
           />
           <ToggleRow
-            label="Shuffle answer choices"
-            hint="Multiple-choice options appear in a different order."
+            label="لخبطة ترتيب الاختيارات"
+            hint="اختيارات أسئلة الاختيار من متعدد تظهر بترتيب مختلف."
             value={examShuffleChoices}
             onChange={setExamShuffleChoices}
           />
           <ToggleRow
-            label="Show answers after a failed attempt"
-            hint="Off: correct answers and explanations only show once the student passes."
+            label="إظهار الإجابات بعد محاولة راسبة"
+            hint="لو مقفول: الإجابات الصحيحة والشرح يظهروا بس لما الطالب ينجح."
             value={examShowAnswersOnFail}
             onChange={setExamShowAnswersOnFail}
           />
@@ -379,7 +379,7 @@ export default function ManageCourseExamsScreen() {
           <View style={styles.formActions}>
             {editingExamId ? (
               <Pressable style={styles.cancelButton} onPress={resetExamForm}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>إلغاء</Text>
               </Pressable>
             ) : null}
             <Pressable
@@ -390,7 +390,7 @@ export default function ManageCourseExamsScreen() {
               {examSubmitting ? (
                 <ActivityIndicator color={colors.onPrimary} />
               ) : (
-                <Text style={styles.buttonText}>{editingExamId ? '💾 Save Changes' : '＋ Add Exam'}</Text>
+                <Text style={styles.buttonText}>{editingExamId ? '💾 حفظ التعديلات' : '＋ إضافة امتحان'}</Text>
               )}
             </Pressable>
           </View>

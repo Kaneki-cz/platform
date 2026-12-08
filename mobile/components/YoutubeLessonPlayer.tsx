@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 import YoutubePlayer from 'react-native-youtube-iframe';
 
 import { SKIP_JUMP_TOLERANCE_SECONDS, type LessonVideoPlayerHandle } from './LessonVideoPlayer';
+import { colors } from '@/constants/theme';
 
 interface Props {
   videoId: string;
@@ -266,6 +267,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginBottom: 4,
   },
-  fullscreenIcon: { color: '#6b7280', fontSize: 15 },
-  fullscreenLabel: { color: '#6b7280', fontSize: 12, fontWeight: '600' },
+  fullscreenIcon: { color: colors.textMuted, fontSize: 15 },
+  fullscreenLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
 });

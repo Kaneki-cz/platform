@@ -109,7 +109,7 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder={t.email}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
@@ -118,7 +118,7 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder={t.password}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         secureTextEntry
         value={password}
         onChangeText={setPassword}

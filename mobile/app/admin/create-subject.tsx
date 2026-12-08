@@ -21,7 +21,7 @@ export default function CreateSubjectScreen() {
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error('Create subject failed:', e instanceof ApiError ? { status: e.status, message: e.message } : e);
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
@@ -29,18 +29,18 @@ export default function CreateSubjectScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Subject name</Text>
+      <Text style={styles.label}>اسم المادة</Text>
       <TextInput
         style={styles.input}
         placeholder="e.g. Physics"
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         value={name}
         onChangeText={setName}
         autoFocus
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable style={styles.button} onPress={onSubmit} disabled={submitting}>
-        {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Create</Text>}
+        {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>إنشاء</Text>}
       </Pressable>
     </View>
   );

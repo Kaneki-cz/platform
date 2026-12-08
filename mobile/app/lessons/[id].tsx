@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   doneText: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
-  viewsMeta: { fontSize: 12, color: colors.textFaint, marginTop: 6, textAlign: 'right' },
+  viewsMeta: { fontSize: 12, color: colors.textFaint, marginTop: 6 },
   lockedBox: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: 14,

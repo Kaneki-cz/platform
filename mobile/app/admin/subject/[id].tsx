@@ -119,7 +119,7 @@ export default function ManageSubjectScreen() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       const setErr = kind === 'teacher' ? setTeacherError : setError;
-      setErr('Photo library permission is required to pick a photo.');
+      setErr('محتاجين إذن الوصول للصور عشان تختار صورة.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -153,7 +153,7 @@ export default function ManageSubjectScreen() {
     } catch (e) {
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
       const setErr = kind === 'teacher' ? setTeacherError : setError;
-      setErr(`Photo upload failed: ${detail}`);
+      setErr(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingPhoto(false);
     }
@@ -209,17 +209,17 @@ export default function ManageSubjectScreen() {
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error('Add/save teacher failed:', e instanceof ApiError ? { status: e.status, message: e.message } : e);
-      setTeacherError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setTeacherError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setTeacherSubmitting(false);
     }
   };
 
   const onDeleteTeacher = (teacherId: string, name: string) => {
-    Alert.alert('Delete teacher?', `This removes "${name}"'s card. Chapters already assigned to them must be reassigned first.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('تمسح المدرس؟', `هيتشال كارت "${name}". الفصول المتسجّلة باسمه لازم تتنقل لمدرس تاني الأول.`, [
+      { text: 'إلغاء', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'مسح',
         style: 'destructive',
         onPress: async () => {
           try {
@@ -227,7 +227,7 @@ export default function ManageSubjectScreen() {
             if (teacherEditingId === teacherId) resetTeacherForm();
             load();
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+            Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
           }
         },
       },
@@ -243,7 +243,7 @@ export default function ManageSubjectScreen() {
       setTeacherLinkEmail('');
       load();
     } catch (e) {
-      setTeacherLinkError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setTeacherLinkError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setTeacherLinkSubmitting(false);
     }
@@ -257,7 +257,7 @@ export default function ManageSubjectScreen() {
       await unlinkTeacherAccount(teacherEditingId);
       load();
     } catch (e) {
-      setTeacherLinkError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setTeacherLinkError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setTeacherLinkSubmitting(false);
     }
@@ -273,7 +273,7 @@ export default function ManageSubjectScreen() {
       setTeacherGroups((prev) => [...prev, created]);
       setNewGroupName('');
     } catch (e) {
-      setGroupError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setGroupError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setGroupSubmitting(false);
     }
@@ -282,19 +282,19 @@ export default function ManageSubjectScreen() {
   const onDeleteGroup = (groupId: string, groupName: string) => {
     if (!teacherEditingId) return;
     Alert.alert(
-      'Delete group?',
-      `"${groupName}" will be removed. Students currently in this group will become ungrouped.`,
+      'تمسح المجموعة؟',
+      `هتتمسح "${groupName}"، والطلاب اللي فيها هيبقوا من غير مجموعة.`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'إلغاء', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'مسح',
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteTeacherGroup(teacherEditingId, groupId);
               setTeacherGroups((prev) => prev.filter((g) => g.id !== groupId));
             } catch (e) {
-              Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong.');
+              Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
             }
           },
         },
@@ -353,7 +353,7 @@ export default function ManageSubjectScreen() {
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error('Add/save chapter failed:', e instanceof ApiError ? { status: e.status, message: e.message } : e);
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
@@ -361,12 +361,12 @@ export default function ManageSubjectScreen() {
 
   const onDeleteChapter = (courseId: string, chapterTitle: string) => {
     Alert.alert(
-      'Delete chapter?',
-      `This will permanently delete "${chapterTitle}" and every lecture inside it. This cannot be undone.`,
+      'تمسح الفصل؟',
+      `هيتمسح "${chapterTitle}" نهائيًا بكل المحاضرات اللي جواه. مينفعش ترجّعه بعد كده.`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'إلغاء', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'مسح',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -374,7 +374,7 @@ export default function ManageSubjectScreen() {
               if (editingId === courseId) resetChapterForm();
               load();
             } catch (e) {
-              Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+              Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
             }
           },
         },
@@ -427,7 +427,7 @@ export default function ManageSubjectScreen() {
       <Text style={styles.title}>{subject.name}</Text>
 
       {/* --- Teachers ------------------------------------------------- */}
-      <Text style={styles.sectionTitle}>Teachers</Text>
+      <Text style={styles.sectionTitle}>المدرسين</Text>
       <View style={styles.cardGrid}>
         {teachers.map((teacher) => (
           <Pressable
@@ -443,18 +443,18 @@ export default function ManageSubjectScreen() {
             />
             <Text style={styles.cardName} numberOfLines={1}>{teacher.name}</Text>
             <Pressable onPress={() => onDeleteTeacher(teacher.id, teacher.name)} hitSlop={8}>
-              <Text style={styles.removeText}>Delete</Text>
+              <Text style={styles.removeText}>مسح</Text>
             </Pressable>
           </Pressable>
         ))}
-        {teachers.length === 0 ? <Text style={styles.empty}>No teachers yet — add one below.</Text> : null}
+        {teachers.length === 0 ? <Text style={styles.empty}>مفيش مدرسين لسه — ضيف واحد تحت.</Text> : null}
       </View>
 
-      <Text style={styles.label}>{teacherEditingId ? 'Editing teacher — tap another one to switch' : 'Add a teacher'}</Text>
+      <Text style={styles.label}>{teacherEditingId ? 'بتعدّل مدرس — اضغط على غيره للتبديل' : 'إضافة مدرس'}</Text>
       <TextInput
         style={styles.input}
-        placeholder="Teacher name"
-        placeholderTextColor="#9ca3af"
+        placeholder="اسم المدرس"
+        placeholderTextColor={colors.textFaint}
         value={teacherName}
         onChangeText={setTeacherName}
       />
@@ -462,7 +462,7 @@ export default function ManageSubjectScreen() {
         previewUri={teacherPhotoPreview}
         existingUrl={teacherPhotoUrl}
         uploading={uploadingPhoto}
-        label="Teacher photo"
+        label="صورة المدرس"
         onPick={() => pickRawImage('teacher')}
         style={styles.teacherPhotoPicker}
       />
@@ -470,14 +470,14 @@ export default function ManageSubjectScreen() {
       <View style={styles.formActions}>
         {teacherEditingId ? (
           <Pressable style={styles.cancelButton} onPress={resetTeacherForm}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+            <Text style={styles.cancelButtonText}>إلغاء</Text>
           </Pressable>
         ) : null}
         <Pressable style={[styles.button, styles.formActionsButton]} onPress={onSubmitTeacher} disabled={teacherSubmitting}>
           {teacherSubmitting ? (
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>{teacherEditingId ? 'Save Teacher' : 'Add Teacher'}</Text>
+            <Text style={styles.buttonText}>{teacherEditingId ? 'حفظ المدرس' : 'إضافة المدرس'}</Text>
           )}
         </Pressable>
       </View>
@@ -486,34 +486,34 @@ export default function ManageSubjectScreen() {
           teacher card — a brand-new one has to be saved first) ---------- */}
       {editingTeacher ? (
         <View style={styles.linkBox}>
-          <Text style={styles.label}>Instructor account</Text>
+          <Text style={styles.label}>حساب المدرس</Text>
           {editingTeacher.user_id ? (
             <>
               <Text style={styles.linkedText}>
-                Linked to {editingTeacher.linked_full_name || editingTeacher.linked_email}
+                مربوط بـ {editingTeacher.linked_full_name || editingTeacher.linked_email}
                 {editingTeacher.linked_full_name ? ` (${editingTeacher.linked_email})` : ''}
               </Text>
               <Text style={styles.hint}>
-                This account can now create/edit lessons and exams in every chapter assigned to {editingTeacher.name}.
+                الحساب ده يقدر يضيف ويعدّل المحاضرات والامتحانات في كل الفصول المتسجّلة باسم {editingTeacher.name}.
               </Text>
               <Pressable style={styles.unlinkButton} onPress={onUnlinkTeacher} disabled={teacherLinkSubmitting}>
                 {teacherLinkSubmitting ? (
                   <ActivityIndicator color={colors.danger} />
                 ) : (
-                  <Text style={styles.unlinkButtonText}>Unlink account</Text>
+                  <Text style={styles.unlinkButtonText}>فك الربط</Text>
                 )}
               </Pressable>
             </>
           ) : (
             <>
               <Text style={styles.hint}>
-                Not linked to any account yet — {editingTeacher.name} is just a display card. Link a registered
-                account by email to let them upload their own lessons/exams into their chapters.
+                لسه مش مربوط بأي حساب — {editingTeacher.name} مجرد كارت عرض. اربطه بحساب متسجّل بالإيميل
+                عشان يقدر يرفع محاضراته وامتحاناته في فصوله.
               </Text>
               <TextInput
                 style={styles.input}
                 placeholder="teacher@example.com"
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.textFaint}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 value={teacherLinkEmail}
@@ -544,7 +544,7 @@ export default function ManageSubjectScreen() {
                 {teacherLinkSubmitting ? (
                   <ActivityIndicator color={colors.onPrimary} />
                 ) : (
-                  <Text style={styles.buttonText}>Link account</Text>
+                  <Text style={styles.buttonText}>ربط الحساب</Text>
                 )}
               </Pressable>
             </>
@@ -556,9 +556,9 @@ export default function ManageSubjectScreen() {
       {/* --- Teacher groups (only while editing an existing teacher) ------- */}
       {editingTeacher ? (
         <View style={styles.groupBox}>
-          <Text style={styles.label}>Student groups</Text>
+          <Text style={styles.label}>مجموعات الطلاب</Text>
           <Text style={styles.hint}>
-            Create named groups for {editingTeacher.name}'s students. Students pick a group when they first open a lesson.
+            اعمل مجموعات لطلاب {editingTeacher.name}. الطالب بيختار مجموعته أول ما يفتح محاضرة.
           </Text>
 
           {teacherGroups.length > 0 ? (
@@ -576,24 +576,24 @@ export default function ManageSubjectScreen() {
                       }
                       hitSlop={8}
                     >
-                      <Text style={styles.scanLinkText}>📷 Scan attendance</Text>
+                      <Text style={styles.scanLinkText}>📷 تسجيل الحضور</Text>
                     </Pressable>
                     <Pressable onPress={() => onDeleteGroup(g.id, g.name)} hitSlop={8}>
-                      <Text style={styles.removeText}>Delete</Text>
+                      <Text style={styles.removeText}>مسح</Text>
                     </Pressable>
                   </View>
                 </View>
               ))}
             </View>
           ) : (
-            <Text style={[styles.hint, { marginTop: 8 }]}>No groups yet.</Text>
+            <Text style={[styles.hint, { marginTop: 8 }]}>مفيش مجموعات لسه.</Text>
           )}
 
           <View style={styles.groupInputRow}>
             <TextInput
               style={[styles.input, styles.groupInput]}
-              placeholder="Group name, e.g. المجموعة أ"
-              placeholderTextColor="#9ca3af"
+              placeholder="اسم المجموعة، مثلًا: المجموعة أ"
+              placeholderTextColor={colors.textFaint}
               value={newGroupName}
               onChangeText={setNewGroupName}
             />
@@ -605,7 +605,7 @@ export default function ManageSubjectScreen() {
               {groupSubmitting ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={styles.groupAddButtonText}>+ Add</Text>
+                <Text style={styles.groupAddButtonText}>+ إضافة</Text>
               )}
             </Pressable>
           </View>
@@ -615,10 +615,10 @@ export default function ManageSubjectScreen() {
 
       {/* --- Chapters --------------------------------------------------- */}
       <View style={styles.sectionTitleRow}>
-        <Text style={styles.sectionTitle}>{filterTeacher ? `Chapters — ${filterTeacher.name}` : 'Chapters'}</Text>
+        <Text style={styles.sectionTitle}>{filterTeacher ? `الفصول — ${filterTeacher.name}` : 'الفصول'}</Text>
         {filterTeacher ? (
           <Pressable onPress={resetTeacherForm} hitSlop={8}>
-            <Text style={styles.clearFilterText}>Show all</Text>
+            <Text style={styles.clearFilterText}>عرض الكل</Text>
           </Pressable>
         ) : null}
       </View>
@@ -645,38 +645,38 @@ export default function ManageSubjectScreen() {
             {course.grade_level ? <Text style={styles.cardMeta} numberOfLines={1}>{course.grade_level}</Text> : null}
             <View style={styles.chapterCardActions}>
               <Pressable onPress={() => router.push(`/admin/course/${course.id}`)} hitSlop={8}>
-                <Text style={styles.quizLinkText}>Lectures</Text>
+                <Text style={styles.quizLinkText}>المحاضرات</Text>
               </Pressable>
               <Pressable onPress={() => onDeleteChapter(course.id, course.title)} hitSlop={8}>
-                <Text style={styles.removeText}>Delete</Text>
+                <Text style={styles.removeText}>مسح</Text>
               </Pressable>
             </View>
           </Pressable>
         ))}
         {visibleCourses.length === 0 ? (
           <Text style={styles.empty}>
-            {filterTeacher ? `No chapters for ${filterTeacher.name} yet — add one below.` : 'No chapters yet — add one below.'}
+            {filterTeacher ? `مفيش فصول لـ ${filterTeacher.name} لسه — ضيف واحد تحت.` : 'مفيش فصول لسه — ضيف واحد تحت.'}
           </Text>
         ) : null}
       </View>
 
-      <Text style={styles.label}>{editingId ? 'Editing chapter — tap another one to switch' : 'Add a chapter'}</Text>
+      <Text style={styles.label}>{editingId ? 'بتعدّل فصل — اضغط على غيره للتبديل' : 'إضافة فصل'}</Text>
       <TextInput
         style={styles.input}
-        placeholder="Chapter title, e.g. الفصل الأول: التيار الكهربي"
-        placeholderTextColor="#9ca3af"
+        placeholder="عنوان الفصل، مثلًا: الفصل الأول: التيار الكهربي"
+        placeholderTextColor={colors.textFaint}
         value={title}
         onChangeText={setTitle}
       />
       <TextInput
         style={styles.input}
-        placeholder="Description (optional)"
-        placeholderTextColor="#9ca3af"
+        placeholder="الوصف (اختياري)"
+        placeholderTextColor={colors.textFaint}
         value={description}
         onChangeText={setDescription}
       />
 
-      <Text style={styles.label}>Grade level</Text>
+      <Text style={styles.label}>الصف الدراسي</Text>
       <View style={styles.chipRow}>
         {GRADE_LEVELS.map((g) => (
           <Pressable
@@ -689,7 +689,7 @@ export default function ManageSubjectScreen() {
         ))}
       </View>
 
-      <Text style={styles.label}>Teacher</Text>
+      <Text style={styles.label}>المدرس</Text>
       <View style={styles.chipRow}>
         {teachers.map((t) => (
           <Pressable
@@ -700,14 +700,14 @@ export default function ManageSubjectScreen() {
             <Text style={[styles.chipText, chapterTeacherId === t.id && styles.chipTextSelected]}>{t.name}</Text>
           </Pressable>
         ))}
-        {teachers.length === 0 ? <Text style={styles.hint}>Add a teacher above first.</Text> : null}
+        {teachers.length === 0 ? <Text style={styles.hint}>ضيف مدرس من فوق الأول.</Text> : null}
       </View>
 
       <PhotoPicker
         previewUri={coverPreview}
         existingUrl={coverImageUrl}
         uploading={uploadingPhoto}
-        label="Cover image"
+        label="صورة الغلاف"
         onPick={() => pickRawImage('cover')}
         style={styles.coverPicker}
       />
@@ -716,11 +716,11 @@ export default function ManageSubjectScreen() {
       <View style={styles.formActions}>
         {editingId ? (
           <Pressable style={styles.cancelButton} onPress={resetChapterForm}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+            <Text style={styles.cancelButtonText}>إلغاء</Text>
           </Pressable>
         ) : null}
         <Pressable style={[styles.button, styles.formActionsButton]} onPress={onSubmitChapter} disabled={submitting}>
-          {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{editingId ? 'Save Chapter' : 'Add Chapter'}</Text>}
+          {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{editingId ? 'حفظ الفصل' : 'إضافة الفصل'}</Text>}
         </Pressable>
       </View>
 
@@ -729,7 +729,7 @@ export default function ManageSubjectScreen() {
         imageUri={cropTarget?.rawUri ?? null}
         initialSize={cropTarget ? { width: cropTarget.width, height: cropTarget.height } : null}
         aspectRatio={cropTarget?.kind === 'teacher' ? 1 : 16 / 9}
-        title={cropTarget?.kind === 'teacher' ? 'Crop teacher photo' : 'Crop cover image'}
+        title={cropTarget?.kind === 'teacher' ? 'قص صورة المدرس' : 'قص صورة الغلاف'}
         onCancel={() => setCropTarget(null)}
         onDone={onCropDone}
       />

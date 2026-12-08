@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   // little top margin gives each section room without boxing it in.
   sectionLabelRow: { marginTop: 26, marginBottom: 12 },
   sectionLabel: { fontSize: 11, color: colors.textFaint, fontFamily: fonts.semiBold, letterSpacing: 0.6 },
-  hint: { fontSize: 11.5, color: colors.textFaint, lineHeight: 16, marginBottom: 10, textAlign: 'right' },
+  hint: { fontSize: 11.5, color: colors.textFaint, lineHeight: 16, marginBottom: 10 },
 
   // KPI strip — one flat row, thin dividers between columns, no per-tile
   // card/border/icon. The numbers themselves carry all the weight.
@@ -537,8 +537,8 @@ const styles = StyleSheet.create({
   perfRowFirst: { borderTopWidth: 0, paddingTop: 0 },
   perfTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   perfIndex: { width: 16, fontSize: 12, color: colors.textFaint, fontFamily: fonts.semiBold, textAlign: 'center' },
-  perfName: { fontSize: 13.5, color: colors.text, fontFamily: fonts.bold, textAlign: 'right' },
-  perfMeta: { fontSize: 11, color: colors.textFaint, marginTop: 1, textAlign: 'right' },
+  perfName: { fontSize: 13.5, color: colors.text, fontFamily: fonts.bold },
+  perfMeta: { fontSize: 11, color: colors.textFaint, marginTop: 1 },
   perfScore: { fontSize: 14, color: colors.text, fontFamily: fonts.bold },
   track: { height: 4, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
@@ -564,11 +564,11 @@ const styles = StyleSheet.create({
   watchTitle: { fontSize: 13.5, color: colors.text, fontFamily: fonts.bold, marginBottom: 3 },
   watchMeta: { fontSize: 10.5, color: colors.textFaint },
   watchPercent: { fontSize: 22, color: colors.text, fontFamily: fonts.bold, marginStart: 10 },
-  watchSummary: { fontSize: 11.5, color: colors.textFaint, marginTop: 10, textAlign: 'right', lineHeight: 17 },
+  watchSummary: { fontSize: 11.5, color: colors.textFaint, marginTop: 10, lineHeight: 17 },
   watchSummaryN: { color: colors.text, fontFamily: fonts.bold },
 
   empty: { color: colors.textFaint, textAlign: 'center', marginTop: 40, lineHeight: 20 },
-  soonText: { fontSize: 12, color: colors.textFaint, lineHeight: 19, textAlign: 'right' },
+  soonText: { fontSize: 12, color: colors.textFaint, lineHeight: 19 },
 
   gradesHeaderRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   exportButton: {
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   gradeChipTextActive: { color: colors.onPrimary, fontFamily: fonts.bold },
 
   gradesTableBlock: { marginBottom: 18 },
-  gradesTableTitle: { fontSize: 12.5, color: colors.text, fontFamily: fonts.bold, marginBottom: 8, textAlign: 'right' },
+  gradesTableTitle: { fontSize: 12.5, color: colors.text, fontFamily: fonts.bold, marginBottom: 8 },
   gradesRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
   gradesRowAlt: { backgroundColor: colors.surface },
   gradesHeaderCell: {
@@ -629,8 +629,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  flagName: { fontSize: 13, color: colors.text, fontFamily: fonts.bold, textAlign: 'right' },
-  flagMeta: { fontSize: 11, color: colors.textFaint, marginTop: 2, textAlign: 'right' },
+  flagName: { fontSize: 13, color: colors.text, fontFamily: fonts.bold },
+  flagMeta: { fontSize: 11, color: colors.textFaint, marginTop: 2 },
   flagStatValue: { fontSize: 13, color: colors.accent, fontFamily: fonts.bold },
   flagStatLabel: { fontSize: 10.5, color: colors.textFaint, fontFamily: fonts.medium },
 });

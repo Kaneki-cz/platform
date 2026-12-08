@@ -81,7 +81,7 @@ export default function ManageExamQuestionsScreen() {
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setError('Photo library permission is required to pick a photo.');
+      setError('محتاجين إذن الوصول للصور عشان تختار صورة.');
       return;
     }
     // The system editor crops freely (no fixed shape), so the whole diagram
@@ -96,7 +96,7 @@ export default function ManageExamQuestionsScreen() {
       setImagePreview(croppedUri);
     } catch (e) {
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
-      setError(`Image upload failed: ${detail}`);
+      setError(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingImage(false);
     }
@@ -129,11 +129,11 @@ export default function ManageExamQuestionsScreen() {
 
     const usedChoices = CHOICE_KEYS.filter((k) => choiceTexts[k].trim().length > 0);
     if (questionType === 'multiple_choice' && usedChoices.length < 2) {
-      setError('Add at least 2 choices.');
+      setError('ضيف اختيارين على الأقل.');
       return;
     }
     if (questionType === 'free_response' && !correctAnswer.trim()) {
-      setError('Add the correct answer — text answers are graded automatically against it.');
+      setError('اكتب الإجابة الصحيحة — الإجابات المكتوبة بتتصحح تلقائي على أساسها.');
       return;
     }
 
@@ -160,17 +160,17 @@ export default function ManageExamQuestionsScreen() {
       resetForm();
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const onDelete = (questionId: string) => {
-    Alert.alert('Delete question?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('تمسح السؤال؟', 'مينفعش ترجّعه بعد كده.', [
+      { text: 'إلغاء', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'مسح',
         style: 'destructive',
         onPress: async () => {
           try {
@@ -178,7 +178,7 @@ export default function ManageExamQuestionsScreen() {
             if (editingId === questionId) resetForm();
             load();
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong.');
+            Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
           }
         },
       },
@@ -205,7 +205,7 @@ export default function ManageExamQuestionsScreen() {
       });
       load();
     } catch (e) {
-      Alert.alert('Could not duplicate', e instanceof ApiError ? e.message : 'Something went wrong.');
+      Alert.alert('مقدرناش ننسخ', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     }
   };
 
@@ -226,11 +226,11 @@ export default function ManageExamQuestionsScreen() {
               📝 {exam.title}
             </Text>
           </View>
-          <Text style={styles.title}>Exam Questions</Text>
+          <Text style={styles.title}>أسئلة الامتحان</Text>
           <GradeEssaysBanner examId={id} count={exam.pending_reviews} style={{ marginBottom: 12 }} />
           <Text style={styles.hint}>
-            Answered all at once by the student, then graded together — a student passes once their score is ≥
-            {exam.passing_percent}%. Add every question this exam should contain below.
+            الطالب بيحل كل الأسئلة مرة واحدة وبتتصحح مع بعض — بينجح لما درجته توصل
+            {exam.passing_percent}% أو أكتر. ضيف كل أسئلة الامتحان تحت.
           </Text>
         </>
       }
@@ -251,13 +251,13 @@ export default function ManageExamQuestionsScreen() {
               <View style={styles.chipRow}>
                 <Text style={styles.chip}>
                   {item.question_type === 'multiple_choice'
-                    ? 'Multiple choice'
+                    ? 'اختيار من متعدد'
                     : item.question_type === 'essay'
-                      ? 'Essay · teacher grades'
-                      : 'Text answer'}
+                      ? 'مقالي · المدرس بيصحح'
+                      : 'إجابة مكتوبة'}
                 </Text>
                 <Text style={[styles.chip, styles.chipPoints]}>
-                  {item.points ?? 1} pt{(item.points ?? 1) === 1 ? '' : 's'}
+                  {(item.points ?? 1) === 1 ? 'درجة واحدة' : `${item.points} درجات`}
                 </Text>
               </View>
             </View>
@@ -276,26 +276,26 @@ export default function ManageExamQuestionsScreen() {
           </View>
         </Pressable>
       )}
-      ListEmptyComponent={<Text style={styles.empty}>No questions yet — add one below.</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>مفيش أسئلة لسه — ضيف سؤال تحت.</Text>}
       ListFooterComponent={
         <View style={[styles.formCard, { marginTop: questions.length ? 16 : 4 }]}>
           {editingId ? (
             <View style={styles.editBanner}>
-              <Text style={styles.editBannerText}>✏️ Editing question {questions.findIndex((q) => q.id === editingId) + 1}</Text>
+              <Text style={styles.editBannerText}>✏️ بتعدّل السؤال {questions.findIndex((q) => q.id === editingId) + 1}</Text>
             </View>
           ) : (
-            <Text style={styles.formTitle}>➕ Add a question</Text>
+            <Text style={styles.formTitle}>➕ إضافة سؤال</Text>
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>🔀 Question type</Text>
+            <Text style={styles.sectionLabel}>🔀 نوع السؤال</Text>
             <View style={styles.typeToggle}>
               <Pressable
                 style={[styles.typeButton, questionType === 'multiple_choice' && styles.typeButtonActive]}
                 onPress={() => setQuestionType('multiple_choice')}
               >
                 <Text style={[styles.typeButtonText, questionType === 'multiple_choice' && styles.typeButtonTextActive]}>
-                  Multiple choice
+                  اختيار من متعدد
                 </Text>
               </Pressable>
               <Pressable
@@ -303,27 +303,27 @@ export default function ManageExamQuestionsScreen() {
                 onPress={() => setQuestionType('free_response')}
               >
                 <Text style={[styles.typeButtonText, questionType === 'free_response' && styles.typeButtonTextActive]}>
-                  Text answer
+                  إجابة مكتوبة
                 </Text>
               </Pressable>
               <Pressable
                 style={[styles.typeButton, questionType === 'essay' && styles.typeButtonActive]}
                 onPress={() => setQuestionType('essay')}
               >
-                <Text style={[styles.typeButtonText, questionType === 'essay' && styles.typeButtonTextActive]}>Essay</Text>
+                <Text style={[styles.typeButtonText, questionType === 'essay' && styles.typeButtonTextActive]}>مقالي</Text>
               </Pressable>
             </View>
             <Text style={styles.typeHint}>
               {questionType === 'essay'
-                ? 'The student solves it on paper and uploads a photo of the solution. The result stays pending until you grade it from the exam\'s grading screen.'
+                ? 'الطالب بيحل في ورقة ويرفع صورة الحل. النتيجة بتفضل مستنية لحد ما تصححها من شاشة تصحيح الامتحان.'
                 : questionType === 'free_response'
-                  ? 'Graded automatically: the student\'s answer must match the correct answer.'
-                  : 'Graded automatically from the letter you mark as correct.'}
+                  ? 'بيتصحح تلقائي: إجابة الطالب لازم تطابق الإجابة الصحيحة.'
+                  : 'بيتصحح تلقائي حسب الحرف اللي هتعلّمه صح.'}
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Points</Text>
+            <Text style={styles.sectionLabel}>الدرجات</Text>
             <View style={styles.pointsRow}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable
@@ -340,7 +340,7 @@ export default function ManageExamQuestionsScreen() {
                 style={[styles.input, styles.pointsInput]}
                 keyboardType="number-pad"
                 value={points > 5 ? String(points) : ''}
-                placeholder="Other"
+                placeholder="غير ده"
                 placeholderTextColor={colors.textFaint}
                 onChangeText={(v) => {
                   const n = parseInt(v, 10);
@@ -352,10 +352,10 @@ export default function ManageExamQuestionsScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>❓ Question prompt</Text>
+            <Text style={styles.sectionLabel}>❓ نص السؤال</Text>
             <MathSymbolInput
               style={[styles.input, styles.multiline]}
-              placeholder="Question prompt (supports $math$ and **bold**)"
+              placeholder="نص السؤال (يدعم $math$ و **عريض**)"
               placeholderTextColor={colors.textFaint}
               multiline
               value={prompt}
@@ -365,7 +365,7 @@ export default function ManageExamQuestionsScreen() {
 
           {questionType === 'multiple_choice' ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>☑️ Choices — tap the correct letter</Text>
+              <Text style={styles.sectionLabel}>☑️ الاختيارات — اضغط على الحرف الصح</Text>
               {choiceToolbar}
               {CHOICE_KEYS.map((key) => (
                 <View key={key} style={styles.choiceInputRow}>
@@ -381,7 +381,7 @@ export default function ManageExamQuestionsScreen() {
                     <TextInput
                       {...getChoiceFieldProps(key)}
                       style={[styles.input, activeChoiceKey === key && styles.choiceInputFocused]}
-                      placeholder={`Choice ${key}`}
+                      placeholder={`اختيار ${key}`}
                       placeholderTextColor={colors.textFaint}
                     />
                     {choiceTexts[key].trim() ? (
@@ -393,16 +393,16 @@ export default function ManageExamQuestionsScreen() {
                       />
                     ) : null}
                   </View>
-                  {correctChoice === key ? <Text style={styles.correctTag}>✓ correct</Text> : null}
+                  {correctChoice === key ? <Text style={styles.correctTag}>✓ صح</Text> : null}
                 </View>
               ))}
             </View>
           ) : questionType === 'essay' ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>Model answer / grading notes (optional)</Text>
+              <Text style={styles.sectionLabel}>الإجابة النموذجية / ملاحظات التصحيح (اختياري)</Text>
               <MathSymbolInput
                 style={[styles.input, styles.multiline]}
-                placeholder="What a full-marks answer should include. Only you see this while grading."
+                placeholder="الإجابة الكاملة لازم يكون فيها إيه. محدش بيشوفها غيرك وقت التصحيح."
                 placeholderTextColor={colors.textFaint}
                 multiline
                 value={correctAnswer}
@@ -411,10 +411,10 @@ export default function ManageExamQuestionsScreen() {
             </View>
           ) : (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>✅ Correct answer</Text>
+              <Text style={styles.sectionLabel}>✅ الإجابة الصحيحة</Text>
               <MathSymbolInput
                 style={styles.input}
-                placeholder="Correct answer"
+                placeholder="الإجابة الصحيحة"
                 placeholderTextColor={colors.textFaint}
                 value={correctAnswer}
                 onChangeText={setCorrectAnswer}
@@ -423,10 +423,10 @@ export default function ManageExamQuestionsScreen() {
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>💡 Explanation (optional)</Text>
+            <Text style={styles.sectionLabel}>💡 الشرح (اختياري)</Text>
             <MathSymbolInput
               style={[styles.input, styles.multiline]}
-              placeholder="Shown after submitting (optional, supports $math$)"
+              placeholder="بيظهر بعد التسليم (اختياري، يدعم $math$)"
               placeholderTextColor={colors.textFaint}
               multiline
               value={explanation}
@@ -435,7 +435,7 @@ export default function ManageExamQuestionsScreen() {
           </View>
 
           <View style={[styles.section, { marginBottom: 0 }]}>
-            <Text style={styles.sectionLabel}>🖼 Diagram / photo (optional)</Text>
+            <Text style={styles.sectionLabel}>🖼 رسم / صورة (اختياري)</Text>
             {imagePreview || imageUrl ? (
               <View style={styles.imagePreviewWrap}>
                 {imagePreview ? (
@@ -450,7 +450,7 @@ export default function ManageExamQuestionsScreen() {
                 {uploadingImage ? (
                   <ActivityIndicator color={colors.primary} size="small" />
                 ) : (
-                  <Text style={styles.imageButtonText}>{imageUrl ? '🔁 Change image' : '＋ Add image'}</Text>
+                  <Text style={styles.imageButtonText}>{imageUrl ? '🔁 غيّر الصورة' : '＋ إضافة صورة'}</Text>
                 )}
               </Pressable>
               {imageUrl ? (
@@ -462,7 +462,7 @@ export default function ManageExamQuestionsScreen() {
                   }}
                   disabled={uploadingImage}
                 >
-                  <Text style={styles.imageRemoveText}>Remove</Text>
+                  <Text style={styles.imageRemoveText}>إزالة</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -472,14 +472,14 @@ export default function ManageExamQuestionsScreen() {
           <View style={styles.formActions}>
             {editingId ? (
               <Pressable style={styles.cancelButton} onPress={resetForm}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>إلغاء</Text>
               </Pressable>
             ) : null}
             <Pressable style={[styles.button, styles.formActionsButton]} onPress={onSubmit} disabled={submitting}>
               {submitting ? (
                 <ActivityIndicator color={colors.onPrimary} />
               ) : (
-                <Text style={styles.buttonText}>{editingId ? '💾 Save Changes' : '＋ Add Question'}</Text>
+                <Text style={styles.buttonText}>{editingId ? '💾 حفظ التعديلات' : '＋ إضافة سؤال'}</Text>
               )}
             </Pressable>
           </View>

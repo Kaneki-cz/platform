@@ -13,9 +13,9 @@ export default function CoursesLayout() {
         contentStyle: { backgroundColor: colors.background },
         animation: 'ios_from_right',
       }}>
-      <Stack.Screen name="index" options={{ title: 'Subjects' }} />
-      <Stack.Screen name="[subjectId]/index" options={{ title: 'Subject' }} />
-      <Stack.Screen name="[subjectId]/[courseId]" options={{ title: 'Chapter' }} />
+      <Stack.Screen name="index" options={{ title: 'المواد' }} />
+      <Stack.Screen name="[subjectId]/index" options={{ title: 'المادة' }} />
+      <Stack.Screen name="[subjectId]/[courseId]" options={{ title: 'الفصل' }} />
     </Stack>
   );
 }

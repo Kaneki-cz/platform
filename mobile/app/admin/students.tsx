@@ -60,7 +60,7 @@ export default function AdminStudentsScreen() {
       const rows = await adminGetUserEnrollments(user.id);
       setEnrollmentsByUser((prev) => ({ ...prev, [user.id]: rows }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not load enrollments.');
+      setError(e instanceof ApiError ? e.message : 'مقدرناش نحمّل التسجيلات.');
     } finally {
       setLoadingUserId(null);
     }
@@ -78,7 +78,7 @@ export default function AdminStudentsScreen() {
       const groups = await listTeacherGroups(teacherId);
       setGroupsByTeacher((prev) => ({ ...prev, [teacherId]: groups }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not load groups.');
+      setError(e instanceof ApiError ? e.message : 'مقدرناش نحمّل المجموعات.');
     }
   };
 
@@ -98,7 +98,7 @@ export default function AdminStudentsScreen() {
       });
       setPickerTeacherId(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not update group.');
+      setError(e instanceof ApiError ? e.message : 'مقدرناش نغيّر المجموعة.');
     } finally {
       setSavingTeacherId(null);
     }
@@ -119,8 +119,8 @@ export default function AdminStudentsScreen() {
     <View style={styles.container}>
       <TextInput
         style={styles.search}
-        placeholder="Search by name or email..."
-        placeholderTextColor="#9ca3af"
+        placeholder="ابحث بالاسم أو الإيميل..."
+        placeholderTextColor={colors.textFaint}
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"
@@ -144,7 +144,7 @@ export default function AdminStudentsScreen() {
                   <Text style={styles.email}>{item.email}</Text>
                   {item.grade ? <Text style={styles.meta}>{item.grade}</Text> : null}
                 </View>
-                <Text style={styles.arrow}>{isExpanded ? '▾' : '▸'}</Text>
+                <Text style={styles.arrow}>{isExpanded ? '▾' : '◂'}</Text>
               </Pressable>
 
               {isExpanded ? (
@@ -152,7 +152,7 @@ export default function AdminStudentsScreen() {
                   {isLoading ? (
                     <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
                   ) : enrollments.length === 0 ? (
-                    <Text style={styles.empty}>Not enrolled with any teacher yet.</Text>
+                    <Text style={styles.empty}>مش مسجّل مع أي مدرس لسه.</Text>
                   ) : (
                     enrollments.map((en) => {
                       const isPickerOpen = pickerTeacherId === en.teacher_id;
@@ -162,14 +162,14 @@ export default function AdminStudentsScreen() {
                         <View key={en.teacher_id} style={styles.enrollmentRow}>
                           <View style={styles.enrollmentMain}>
                             <View style={{ flex: 1 }}>
-                              <Text style={styles.teacherName}>{en.teacher_name ?? 'Unknown teacher'}</Text>
-                              <Text style={styles.groupText}>{en.group_name ?? 'No group'}</Text>
+                              <Text style={styles.teacherName}>{en.teacher_name ?? 'مدرس غير معروف'}</Text>
+                              <Text style={styles.groupText}>{en.group_name ?? 'من غير مجموعة'}</Text>
                             </View>
                             <Pressable onPress={() => openGroupPicker(en.teacher_id)} disabled={isSaving}>
                               {isSaving ? (
                                 <ActivityIndicator color={colors.primary} size="small" />
                               ) : (
-                                <Text style={styles.changeText}>{isPickerOpen ? 'Close' : 'Change group'}</Text>
+                                <Text style={styles.changeText}>{isPickerOpen ? 'قفل' : 'غيّر المجموعة'}</Text>
                               )}
                             </Pressable>
                           </View>
@@ -180,7 +180,7 @@ export default function AdminStudentsScreen() {
                                 style={[styles.chip, en.group_id === null && styles.chipSelected]}
                                 onPress={() => chooseGroup(item.id, en.teacher_id, null)}
                               >
-                                <Text style={[styles.chipText, en.group_id === null && styles.chipTextSelected]}>No group</Text>
+                                <Text style={[styles.chipText, en.group_id === null && styles.chipTextSelected]}>من غير مجموعة</Text>
                               </Pressable>
                               {groups.map((g) => (
                                 <Pressable
@@ -191,7 +191,7 @@ export default function AdminStudentsScreen() {
                                   <Text style={[styles.chipText, en.group_id === g.id && styles.chipTextSelected]}>{g.name}</Text>
                                 </Pressable>
                               ))}
-                              {groups.length === 0 ? <Text style={styles.hint}>This teacher has no groups yet.</Text> : null}
+                              {groups.length === 0 ? <Text style={styles.hint}>المدرس ده معندوش مجموعات لسه.</Text> : null}
                             </View>
                           ) : null}
                         </View>
@@ -203,7 +203,7 @@ export default function AdminStudentsScreen() {
             </View>
           );
         }}
-        ListEmptyComponent={<Text style={styles.empty}>No students match that search.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>مفيش طلاب بالاسم ده.</Text>}
       />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

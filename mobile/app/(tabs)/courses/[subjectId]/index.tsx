@@ -17,10 +17,10 @@ import { GRADE_LEVELS, type Course, type GradeLevel, type SubjectDetail, type Te
 // for the teacher avatar "story ring" and the course-card number badge below —
 // 2026 redesign pass.
 const ACCENT_GRADIENT = [colors.primary, colors.violet] as const;
-// Bottom-of-cover scrim on course posters — matches colors.background (#05070C)
+// Bottom-of-cover scrim on course posters — matches colors.background
 // faded to transparent, so cover art fades into a dark footer that the title
 // badge sits on top of instead of a hard line.
-const SCRIM_GRADIENT = ['transparent', 'rgba(5, 7, 12, 0.92)'] as const;
+const SCRIM_GRADIENT = ['transparent', 'rgba(18, 15, 42, 0.92)'] as const;
 
 const STRINGS = {
   ar: {

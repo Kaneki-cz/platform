@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, TextStyle, View } from 'react-native';
 
 import { colors, fonts } from '@/constants/theme';
+import { alignFor, rowFor } from '@/lib/rtl';
 
 // A real textbook renders math in a serif face with variables/Greek
 // letters in italic and numbers/operators upright — that convention alone
@@ -255,7 +256,7 @@ function renderFlow(
     <View
       style={[
         {
-          flexDirection: rtl ? 'row-reverse' : 'row',
+          flexDirection: rowFor(rtl),
           flexWrap: 'wrap',
           alignItems: 'center',
         },
@@ -304,7 +305,7 @@ function renderProseBlock(
           fontFamily: opts.bold ? fonts.bold : fonts.regular,
           fontSize: opts.fontSize,
           lineHeight: opts.fontSize * 1.6,
-          textAlign: rtl ? 'right' : 'left',
+          textAlign: alignFor(rtl),
           writingDirection: rtl ? 'rtl' : 'ltr',
         },
         opts.style as any,

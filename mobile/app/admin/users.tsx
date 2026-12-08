@@ -55,7 +55,7 @@ export default function AiLimitsScreen() {
   const save = async (userId: string) => {
     const parsed = Number(editValue.trim());
     if (!Number.isInteger(parsed) || parsed < 0) {
-      setError('Enter a whole number, 0 or greater.');
+      setError('اكتب رقم صحيح، 0 أو أكتر.');
       return;
     }
     setSaving(true);
@@ -64,7 +64,7 @@ export default function AiLimitsScreen() {
       setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));
       cancelEdit();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSaving(false);
     }
@@ -77,7 +77,7 @@ export default function AiLimitsScreen() {
       setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));
       cancelEdit();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSaving(false);
     }
@@ -99,7 +99,7 @@ export default function AiLimitsScreen() {
   const giveBonus = async (userId: string) => {
     const parsed = Number(bonusValue.trim());
     if (!Number.isInteger(parsed) || parsed <= 0) {
-      setError('Enter a whole number greater than 0.');
+      setError('اكتب رقم صحيح أكبر من 0.');
       return;
     }
     setSaving(true);
@@ -108,7 +108,7 @@ export default function AiLimitsScreen() {
       setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));
       cancelBonus();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSaving(false);
     }
@@ -124,8 +124,8 @@ export default function AiLimitsScreen() {
     <View style={styles.container}>
       <TextInput
         style={styles.search}
-        placeholder="Search by name or email..."
-        placeholderTextColor="#9ca3af"
+        placeholder="ابحث بالاسم أو الإيميل..."
+        placeholderTextColor={colors.textFaint}
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"
@@ -154,10 +154,10 @@ export default function AiLimitsScreen() {
                 </View>
                 <View style={styles.limitBlock}>
                   <Text style={styles.limitValue}>
-                    {isAdmin ? 'Unlimited' : `${item.effective_ai_daily_limit}/day`}
+                    {isAdmin ? 'بلا حد' : `${item.effective_ai_daily_limit} في اليوم`}
                   </Text>
-                  {isAdmin ? <Text style={styles.adminTag}>admin</Text> : null}
-                  {!isAdmin && isCustom ? <Text style={styles.customTag}>custom</Text> : null}
+                  {isAdmin ? <Text style={styles.adminTag}>أدمن</Text> : null}
+                  {!isAdmin && isCustom ? <Text style={styles.customTag}>مخصص</Text> : null}
                   {!isAdmin && hasBonusToday ? (
                     <Text style={styles.bonusTag}>🎁 +{item.ai_bonus_questions_today} today</Text>
                   ) : null}
@@ -166,7 +166,7 @@ export default function AiLimitsScreen() {
 
               {isAdmin ? (
                 // Admins are always unlimited — nothing here to edit or grant.
-                <Text style={styles.adminNote}>Admins always have unlimited questions.</Text>
+                <Text style={styles.adminNote}>الأدمن أسئلته دايمًا بلا حد.</Text>
               ) : (
                 <>
                   {isEditing ? (
@@ -182,14 +182,14 @@ export default function AiLimitsScreen() {
                         {saving ? (
                           <ActivityIndicator color={colors.onPrimary} />
                         ) : (
-                          <Text style={styles.saveButtonText}>Save</Text>
+                          <Text style={styles.saveButtonText}>حفظ</Text>
                         )}
                       </Pressable>
                       <Pressable style={styles.defaultButton} onPress={() => useDefault(item.id)} disabled={saving}>
-                        <Text style={styles.defaultButtonText}>Use default</Text>
+                        <Text style={styles.defaultButtonText}>الافتراضي</Text>
                       </Pressable>
                       <Pressable onPress={cancelEdit} disabled={saving}>
-                        <Text style={styles.cancelText}>Cancel</Text>
+                        <Text style={styles.cancelText}>إلغاء</Text>
                       </Pressable>
                     </View>
                   ) : isEditingBonus ? (
@@ -198,7 +198,7 @@ export default function AiLimitsScreen() {
                         style={styles.editInput}
                         keyboardType="number-pad"
                         placeholder="+5"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.textFaint}
                         value={bonusValue}
                         onChangeText={setBonusValue}
                         autoFocus
@@ -207,20 +207,20 @@ export default function AiLimitsScreen() {
                         {saving ? (
                           <ActivityIndicator color={colors.onPrimary} />
                         ) : (
-                          <Text style={styles.saveButtonText}>Give bonus</Text>
+                          <Text style={styles.saveButtonText}>إضافة</Text>
                         )}
                       </Pressable>
                       <Pressable onPress={cancelBonus} disabled={saving}>
-                        <Text style={styles.cancelText}>Cancel</Text>
+                        <Text style={styles.cancelText}>إلغاء</Text>
                       </Pressable>
                     </View>
                   ) : (
                     <View style={styles.actionRow}>
                       <Pressable onPress={() => startEdit(item)}>
-                        <Text style={styles.editText}>Edit daily limit</Text>
+                        <Text style={styles.editText}>عدّل الحد اليومي</Text>
                       </Pressable>
                       <Pressable onPress={() => startBonus(item)}>
-                        <Text style={styles.bonusText}>Give bonus questions today</Text>
+                        <Text style={styles.bonusText}>أسئلة إضافية النهارده</Text>
                       </Pressable>
                     </View>
                   )}
@@ -229,7 +229,7 @@ export default function AiLimitsScreen() {
             </View>
           );
         }}
-        ListEmptyComponent={<Text style={styles.empty}>No accounts match that search.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>مفيش حسابات بالاسم ده.</Text>}
       />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

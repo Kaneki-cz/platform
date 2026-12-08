@@ -74,19 +74,19 @@ export default function AdminHomeScreen() {
 
   const onDelete = (subjectId: string, name: string) => {
     Alert.alert(
-      'Delete subject?',
-      `This will permanently delete "${name}" and every chapter and lecture inside it. This cannot be undone.`,
+      'تمسح المادة؟',
+      `هيتمسح "${name}" نهائيًا بكل الفصول والمحاضرات اللي جواه. مينفعش ترجّعه بعد كده.`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'إلغاء', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'مسح',
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteSubject(subjectId);
               load();
             } catch (e) {
-              Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+              Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
             }
           },
         },
@@ -100,7 +100,7 @@ export default function AdminHomeScreen() {
         <>
           <Scalable style={styles.actionButton} onPress={() => router.push('/admin/create-subject')}>
             <Text style={styles.actionButtonIcon}>＋</Text>
-            <Text style={styles.actionButtonText}>New Subject</Text>
+            <Text style={styles.actionButtonText}>مادة جديدة</Text>
           </Scalable>
 
           <Scalable style={styles.utilityCard} onPress={() => router.push('/admin/users')}>
@@ -108,8 +108,8 @@ export default function AdminHomeScreen() {
               <Ionicons name="options-outline" size={22} color={colors.accent} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>AI Question Limits</Text>
-              <Text style={styles.utilitySubtitle}>Set daily limits & bonus questions</Text>
+              <Text style={styles.utilityTitle}>حدود أسئلة المساعد</Text>
+              <Text style={styles.utilitySubtitle}>حدد الحدود اليومية والأسئلة الإضافية</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>
@@ -119,8 +119,8 @@ export default function AdminHomeScreen() {
               <Ionicons name="lock-closed-outline" size={22} color={colors.accent} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>Video View Limits</Text>
-              <Text style={styles.utilitySubtitle}>Fix up a student who hit a lecture's view limit</Text>
+              <Text style={styles.utilityTitle}>حدود مشاهدة الفيديو</Text>
+              <Text style={styles.utilitySubtitle}>افتح المشاهدة لطالب خلّص عدد مرات المحاضرة</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>
@@ -130,8 +130,8 @@ export default function AdminHomeScreen() {
               <Ionicons name="school-outline" size={22} color={colors.accent} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>Student Enrollments</Text>
-              <Text style={styles.utilitySubtitle}>View each student's group per teacher & reassign</Text>
+              <Text style={styles.utilityTitle}>تسجيلات الطلاب</Text>
+              <Text style={styles.utilitySubtitle}>شوف مجموعة كل طالب مع كل مدرس وغيّرها</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>
@@ -146,7 +146,7 @@ export default function AdminHomeScreen() {
         <>
           <Scalable style={styles.actionButton} onPress={() => router.push('/admin/create-course')}>
             <Text style={styles.actionButtonIcon}>＋</Text>
-            <Text style={styles.actionButtonText}>New Chapter</Text>
+            <Text style={styles.actionButtonText}>فصل جديد</Text>
           </Scalable>
 
           {/* Self-service groups + attendance scanning for the instructor's
@@ -159,8 +159,8 @@ export default function AdminHomeScreen() {
               <Ionicons name="people-outline" size={22} color={colors.accent} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>My Groups</Text>
-              <Text style={styles.utilitySubtitle}>Create groups & scan student attendance</Text>
+              <Text style={styles.utilityTitle}>مجموعاتي</Text>
+              <Text style={styles.utilitySubtitle}>اعمل مجموعات وسجّل حضور الطلاب</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>
@@ -170,8 +170,8 @@ export default function AdminHomeScreen() {
               <Image source={icons.barChart} style={{ width: 20, height: 20, tintColor: colors.accent }} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>Dashboard</Text>
-              <Text style={styles.utilitySubtitle}>Exam performance & chapter overview</Text>
+              <Text style={styles.utilityTitle}>لوحة المتابعة</Text>
+              <Text style={styles.utilitySubtitle}>أداء الامتحانات وملخص الفصول</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>
@@ -179,7 +179,7 @@ export default function AdminHomeScreen() {
       )}
 
       <View style={styles.sectionTitleRow}>
-        <Text style={styles.sectionTitle}>{isAdmin ? 'All subjects' : 'Chapters you manage'}</Text>
+        <Text style={styles.sectionTitle}>{isAdmin ? 'كل المواد' : 'الفصول اللي بتديرها'}</Text>
         {isAdmin && subjects.length > 0 ? (
           <View style={styles.sectionCountBadge}>
             <Text style={styles.sectionCountText}>{subjects.length}</Text>
@@ -202,7 +202,7 @@ export default function AdminHomeScreen() {
                     {item.name}
                   </Text>
                 </View>
-                <Text style={styles.cardArrow}>›</Text>
+                <Text style={styles.cardArrow}>‹</Text>
               </Scalable>
               {/* Circular icon-only trash button (2026 redesign pass) instead
                   of a bare red "Delete" text link — same destructive confirm
@@ -213,13 +213,13 @@ export default function AdminHomeScreen() {
                 onPress={() => onDelete(item.id, item.name)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Delete ${item.name}`}
+                accessibilityLabel={`مسح ${item.name}`}
               >
                 <Ionicons name="trash-outline" size={17} color={colors.danger} />
               </Pressable>
             </View>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>No subjects yet — create one above.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>مفيش مواد لسه — اعمل أول مادة من فوق.</Text>}
         />
       ) : (
         // An instructor no longer browses by subject — their edit access is
@@ -236,13 +236,13 @@ export default function AdminHomeScreen() {
                   <Text style={styles.cardTitle}>{item.title}</Text>
                   <Text style={styles.cardSubtitle}>{item.subject_name}</Text>
                 </View>
-                <Text style={styles.cardArrow}>›</Text>
+                <Text style={styles.cardArrow}>‹</Text>
               </View>
             </Scalable>
           )}
           ListEmptyComponent={
             <Text style={styles.empty}>
-              You're not linked to a chapter yet — ask an admin to link your account to a teacher card.
+              لسه مش مربوط بأي فصل — اطلب من الأدمن يربط حسابك بكارت مدرس.
             </Text>
           }
         />

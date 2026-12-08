@@ -186,7 +186,7 @@ export default function ManageCourseScreen() {
     setError(null);
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setError('Photo library permission is required to pick a photo.');
+      setError('محتاجين إذن الوصول للصور عشان تختار صورة.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -209,7 +209,7 @@ export default function ManageCourseScreen() {
       setCoverImagePreview(croppedUri);
     } catch (e) {
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
-      setError(`Cover image upload failed: ${detail}`);
+      setError(`رفع صورة الغلاف فشل: ${detail}`);
     } finally {
       setUploadingCoverImage(false);
     }
@@ -220,7 +220,7 @@ export default function ManageCourseScreen() {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        setError('Photo library permission is required to pick a video.');
+        setError('محتاجين إذن الوصول للصور عشان تختار فيديو.');
         return;
       }
 
@@ -258,7 +258,7 @@ export default function ManageCourseScreen() {
       // eslint-disable-next-line no-console
       console.error('Video upload failed:', e);
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
-      setError(`Video upload failed: ${detail}`);
+      setError(`رفع الفيديو فشل: ${detail}`);
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -313,7 +313,7 @@ export default function ManageCourseScreen() {
       setGenerateCount('10');
       loadCodes(lesson.id);
     } catch {
-      setError('Could not load this lecture. Please try again.');
+      setError('مقدرناش نحمّل المحاضرة دي. حاول تاني.');
     } finally {
       setLoadingLesson(false);
     }
@@ -323,7 +323,7 @@ export default function ManageCourseScreen() {
     if (!editingId || generating) return;
     const count = Number(generateCount.trim());
     if (!Number.isInteger(count) || count < 1 || count > 500) {
-      Alert.alert('Invalid amount', 'Enter a whole number between 1 and 500.');
+      Alert.alert('عدد غير صحيح', 'اكتب رقم صحيح من 1 لـ 500.');
       return;
     }
     setGenerating(true);
@@ -331,7 +331,7 @@ export default function ManageCourseScreen() {
       await generateLessonCodes(editingId, count);
       loadCodes(editingId);
     } catch (e) {
-      Alert.alert('Could not generate codes', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+      Alert.alert('مقدرناش نعمل الأكواد', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
     } finally {
       setGenerating(false);
     }
@@ -351,7 +351,7 @@ export default function ManageCourseScreen() {
     if (!unused.length || !ClipboardModule) return;
     try {
       await ClipboardModule.setStringAsync(unused.join('\n'));
-      Alert.alert('Copied', `${unused.length} unused code(s) copied to your clipboard.`);
+      Alert.alert('اتنسخ', `اتنسخ ${unused.length} كود مش مستخدم.`);
     } catch {
       // best-effort only
     }
@@ -359,17 +359,17 @@ export default function ManageCourseScreen() {
 
   const onDeleteCode = (code: LessonAccessCode) => {
     if (!editingId) return;
-    Alert.alert('Delete this code?', `"${code.code}" will stop working. This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('تمسح الكود ده؟', `الكود "${code.code}" هيبطل يشتغل. مينفعش ترجّعه بعد كده.`, [
+      { text: 'إلغاء', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'مسح',
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteLessonCode(editingId, code.id);
             loadCodes(editingId);
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+            Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
           }
         },
       },
@@ -386,7 +386,7 @@ export default function ManageCourseScreen() {
     if (maxViews.trim()) {
       const parsed = Number(maxViews.trim());
       if (!Number.isInteger(parsed) || parsed < 1) {
-        setError('View limit must be a whole number of 1 or more (or leave it empty for unlimited).');
+        setError('حد المشاهدة لازم يكون رقم صحيح 1 أو أكتر (أو سيبه فاضي من غير حد).');
         return;
       }
       maxViewsValue = parsed;
@@ -421,17 +421,17 @@ export default function ManageCourseScreen() {
       resetForm();
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const onDelete = (lessonId: string, lessonTitle: string) => {
-    Alert.alert('Delete lecture?', `This will permanently delete "${lessonTitle}". This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('تمسح المحاضرة؟', `هتتمسح "${lessonTitle}" نهائيًا. مينفعش ترجّعها بعد كده.`, [
+      { text: 'إلغاء', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'مسح',
         style: 'destructive',
         onPress: async () => {
           try {
@@ -447,7 +447,7 @@ export default function ManageCourseScreen() {
             }
             load();
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+            Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة. حاول تاني.');
           }
         },
       },
@@ -477,9 +477,9 @@ export default function ManageCourseScreen() {
               <Text style={styles.examsNavIcon}>📝</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.examsNavTitle}>Manage Exams</Text>
+              <Text style={styles.examsNavTitle}>إدارة الامتحانات</Text>
               <Text style={styles.examsNavSubtitle}>
-                {examsCount ? `${examsCount} exam${examsCount === 1 ? '' : 's'} in this chapter` : 'No exams yet — add one'}
+                {examsCount ? `${examsCount === 1 ? 'امتحان واحد' : `${examsCount} امتحانات`} في الفصل ده` : 'مفيش امتحانات لسه — ضيف واحد'}
               </Text>
             </View>
             <Text style={styles.examsNavArrow}>›</Text>
@@ -503,49 +503,48 @@ export default function ManageCourseScreen() {
               <Text style={styles.rowTitle}>
                 {index + 1}. {item.title}
               </Text>
-              {item.video_url ? <Text style={styles.rowMeta}>▶️ has video</Text> : null}
+              {item.video_url ? <Text style={styles.rowMeta}>▶️ فيه فيديو</Text> : null}
               {item.max_views != null ? (
-                <Text style={styles.rowMeta}>🔒 view limit: {item.max_views}</Text>
+                <Text style={styles.rowMeta}>🔒 حد المشاهدة: {item.max_views}</Text>
               ) : null}
             </View>
           </Pressable>
           <Pressable onPress={() => router.push(`/admin/lesson/${item.id}`)} style={{ marginRight: 14 }}>
-            <Text style={styles.quizLinkText}>Quiz</Text>
+            <Text style={styles.quizLinkText}>الكويز</Text>
           </Pressable>
           <Pressable onPress={() => onDelete(item.id, item.title)}>
-            <Text style={styles.removeText}>Delete</Text>
+            <Text style={styles.removeText}>مسح</Text>
           </Pressable>
         </View>
       )}
-      ListEmptyComponent={<Text style={styles.empty}>No lectures yet — add one below.</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>مفيش محاضرات لسه — ضيف واحدة تحت.</Text>}
       ListFooterComponent={
         <>
           <Text style={styles.label}>
-            {editingId ? 'Editing lecture — tap another one to switch, or add a new one below' : 'Add a lecture'}
+            {editingId ? 'بتعدّل محاضرة — اضغط على غيرها للتبديل، أو ضيف جديدة تحت' : 'إضافة محاضرة'}
           </Text>
           <Text style={styles.hint}>
-            Tap a lecture above to edit its title/video in place, instead of adding a duplicate.
+            اضغط على محاضرة من فوق عشان تعدّل عنوانها أو الفيديو بدل ما تضيفها تاني.
           </Text>
           <TextInput
             style={styles.input}
-            placeholder="Lecture title"
-            placeholderTextColor="#9ca3af"
+            placeholder="عنوان المحاضرة"
+            placeholderTextColor={colors.textFaint}
             value={title}
             onChangeText={setTitle}
           />
           <TextInput
             style={styles.input}
-            placeholder="Paste a video URL (optional if uploading below)"
-            placeholderTextColor="#9ca3af"
+            placeholder="الصق رابط الفيديو (اختياري لو هترفع ملف تحت)"
+            placeholderTextColor={colors.textFaint}
             autoCapitalize="none"
             keyboardType="url"
             value={videoUrl}
             onChangeText={setVideoUrl}
           />
           <Text style={styles.hint}>
-            Uploading a file below stores it in our own private video storage — no third-party branding,
-            no link anyone outside the app can reach directly. A pasted YouTube (or other) link still
-            works too if you'd rather use that instead.
+            الملف اللي هترفعه بيتخزن في مساحة الفيديو الخاصة بينا — من غير علامة أي موقع تاني، ومن غير رابط
+            حد بره التطبيق يقدر يفتحه. ولو تحب، رابط يوتيوب (أو غيره) لسه شغال برضه.
           </Text>
           <Pressable style={styles.uploadButton} onPress={onPickVideo} disabled={uploading}>
             {uploading ? (
@@ -554,18 +553,18 @@ export default function ManageCourseScreen() {
                   <View style={[styles.progressFill, { width: `${Math.round(uploadProgress * 100)}%` }]} />
                 </View>
                 <Text style={styles.progressLabel}>
-                  {Math.round(uploadProgress * 100)}% uploaded · {Math.round((1 - uploadProgress) * 100)}% left
+                  {Math.round(uploadProgress * 100)}% اترفع · فاضل {Math.round((1 - uploadProgress) * 100)}%
                 </Text>
               </View>
             ) : (
-              <Text style={styles.uploadButtonText}>📤 Or upload a video from this device</Text>
+              <Text style={styles.uploadButtonText}>📤 أو ارفع فيديو من الجهاز</Text>
             )}
           </Pressable>
 
-          <Text style={styles.imageLabel}>Cover image (optional)</Text>
+          <Text style={styles.imageLabel}>صورة الغلاف (اختياري)</Text>
           <Text style={styles.hint}>
-            Shown as poster art on the student's chapter screen, same style as chapter covers. Leave empty to show a
-            plain placeholder tile instead.
+            بتظهر كبوستر في صفحة الفصل عند الطالب، بنفس شكل أغلفة الفصول. سيبها فاضية عشان يظهر
+            مربع بسيط بدالها.
           </Text>
           {coverImagePreview || coverImageUrl ? (
             <View style={styles.imagePreviewWrap}>
@@ -586,7 +585,7 @@ export default function ManageCourseScreen() {
               {uploadingCoverImage ? (
                 <ActivityIndicator color={colors.primary} size="small" />
               ) : (
-                <Text style={styles.imageButtonText}>{coverImageUrl ? 'Change cover' : 'Add cover image'}</Text>
+                <Text style={styles.imageButtonText}>{coverImageUrl ? 'غيّر الغلاف' : 'إضافة صورة غلاف'}</Text>
               )}
             </Pressable>
             {coverImageUrl ? (
@@ -598,39 +597,39 @@ export default function ManageCourseScreen() {
                 }}
                 disabled={uploadingCoverImage}
               >
-                <Text style={styles.imageRemoveText}>Remove</Text>
+                <Text style={styles.imageRemoveText}>إزالة</Text>
               </Pressable>
             ) : null}
           </View>
 
           <TextInput
             style={[styles.input, styles.multiline]}
-            placeholder="Notes / description (optional)"
-            placeholderTextColor="#9ca3af"
+            placeholder="ملاحظات / وصف (اختياري)"
+            placeholderTextColor={colors.textFaint}
             multiline
             value={content}
             onChangeText={setContent}
           />
           <TextInput
             style={styles.input}
-            placeholder="View limit per student (optional — leave empty for unlimited)"
-            placeholderTextColor="#9ca3af"
+            placeholder="حد المشاهدة لكل طالب (اختياري — فاضي يعني من غير حد)"
+            placeholderTextColor={colors.textFaint}
             keyboardType="number-pad"
             value={maxViews}
             onChangeText={setMaxViews}
           />
           <Text style={styles.hint}>
-            If set, each student can only open this lecture's video that many times. Manage a student who hit
-            their limit by mistake (e.g. an accidental reload) from Manage Content → Video View Limits.
+            لو حطيت رقم، كل طالب هيقدر يفتح فيديو المحاضرة العدد ده بس. ولو طالب خلّص الحد بالغلط
+            (زي إعادة تحميل من غير قصد) تقدر تصلّحه من إدارة المحتوى ← حدود مشاهدة الفيديو.
           </Text>
 
           {examsCount ? (
             <View style={styles.switchRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.switchLabel}>Skip the exam gate for this lecture</Text>
+                <Text style={styles.switchLabel}>المحاضرة دي متتقفلش بالامتحان</Text>
                 <Text style={styles.hint}>
-                  This chapter has one or more standalone exams (see "Manage Exams" above). Turn this on to keep THIS
-                  lecture reachable even if a student hasn't passed an earlier exam yet.
+                  الفصل ده فيه امتحانات مستقلة (شوف "إدارة الامتحانات" فوق). شغّل الاختيار ده عشان المحاضرة دي
+                  تفضل مفتوحة حتى لو الطالب لسه منجحش في امتحان قبلها.
                 </Text>
               </View>
               <Switch
@@ -643,12 +642,11 @@ export default function ManageCourseScreen() {
 
           {editingId ? (
             <View style={styles.codesPanel}>
-              <Text style={styles.codesPanelTitle}>🔑 Access codes</Text>
+              <Text style={styles.codesPanelTitle}>🔑 أكواد الدخول</Text>
               <Text style={styles.hint}>
-                Optional, separate from the view limit above. Generate one-time codes and hand them out — the
-                moment you generate even one, this lecture requires a valid code before ANY student can open its
-                video (in addition to any view limit). Leave this empty to keep the lecture open to everyone as
-                usual.
+                اختياري، ومنفصل عن حد المشاهدة. اعمل أكواد تُستخدم مرة واحدة ووزّعها — أول ما تعمل ولو كود واحد،
+                أي طالب هيحتاج كود صحيح عشان يفتح فيديو المحاضرة (غير حد المشاهدة). سيبها فاضية
+                عشان المحاضرة تفضل مفتوحة للكل زي العادي.
               </Text>
               <View style={styles.codesGenerateRow}>
                 <TextInput
@@ -661,7 +659,7 @@ export default function ManageCourseScreen() {
                   {generating ? (
                     <ActivityIndicator color={colors.onPrimary} size="small" />
                   ) : (
-                    <Text style={styles.codesGenerateButtonText}>Generate</Text>
+                    <Text style={styles.codesGenerateButtonText}>إنشاء</Text>
                   )}
                 </Pressable>
               </View>
@@ -676,28 +674,28 @@ export default function ManageCourseScreen() {
                       · {codes.length} total
                     </Text>
                     <Pressable onPress={onCopyAllUnused}>
-                      <Text style={styles.codesCopyAllText}>Copy all unused</Text>
+                      <Text style={styles.codesCopyAllText}>نسخ كل غير المستخدم</Text>
                     </Pressable>
                   </View>
                   {codes.map((c) => (
                     <View key={c.id} style={styles.codeRow}>
                       <Text style={[styles.codeRowText, c.redeemed && styles.codeRowTextUsed]}>{c.code}</Text>
                       <Text style={[styles.codeRowStatus, c.redeemed && styles.codeRowStatusUsed]}>
-                        {c.redeemed ? 'Used' : 'Unused'}
+                        {c.redeemed ? 'مستخدم' : 'متاح'}
                       </Text>
                       <Pressable onPress={() => onCopyCode(c.code)} style={{ marginLeft: 10 }}>
-                        <Text style={styles.codeRowAction}>Copy</Text>
+                        <Text style={styles.codeRowAction}>نسخ</Text>
                       </Pressable>
                       {!c.redeemed ? (
                         <Pressable onPress={() => onDeleteCode(c)} style={{ marginLeft: 10 }}>
-                          <Text style={styles.codeRowActionDelete}>Delete</Text>
+                          <Text style={styles.codeRowActionDelete}>مسح</Text>
                         </Pressable>
                       ) : null}
                     </View>
                   ))}
                 </>
               ) : (
-                <Text style={[styles.hint, { marginTop: 8 }]}>No codes generated yet for this lecture.</Text>
+                <Text style={[styles.hint, { marginTop: 8 }]}>لسه مفيش أكواد للمحاضرة دي.</Text>
               )}
             </View>
           ) : null}
@@ -706,14 +704,14 @@ export default function ManageCourseScreen() {
           <View style={styles.formActions}>
             {editingId ? (
               <Pressable style={styles.cancelButton} onPress={onCancelEdit}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>إلغاء</Text>
               </Pressable>
             ) : null}
             <Pressable style={[styles.button, styles.formActionsButton]} onPress={onSubmit} disabled={submitting}>
               {submitting ? (
                 <ActivityIndicator color={colors.onPrimary} />
               ) : (
-                <Text style={styles.buttonText}>{editingId ? 'Save Changes' : 'Add Lecture'}</Text>
+                <Text style={styles.buttonText}>{editingId ? 'حفظ التعديلات' : 'إضافة المحاضرة'}</Text>
               )}
             </Pressable>
           </View>
@@ -725,7 +723,7 @@ export default function ManageCourseScreen() {
       imageUri={coverCropTarget?.rawUri ?? null}
       initialSize={coverCropTarget ? { width: coverCropTarget.width, height: coverCropTarget.height } : null}
       aspectRatio={16 / 9}
-      title="Crop cover image"
+      title="قص صورة الغلاف"
       onCancel={() => setCoverCropTarget(null)}
       onDone={onCoverCropDone}
     />

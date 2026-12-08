@@ -1,64 +1,52 @@
 /**
- * Shared design tokens for the app — "Cyan / Orange" space-tech dark theme,
- * chosen after comparing several palette directions against real screens
- * (chat bubbles, cards, buttons). Near-black surfaces, a bright electric-cyan
- * primary, and a warm orange accent for contrast — echoes the Ω icon's dark,
- * cosmic feel. Existing screens are being migrated to this file
- * incrementally; new screens should import from here rather than adding new
- * one-off colors.
+ * Shared design tokens — "Indigo night" (2026-12 redesign).
  *
- * 2026 redesign pass: added `violet`/`violetDark` — this was already sitting
- * in the tab icons' own gradient (cyan -> indigo/violet, see the icon PNGs)
- * but had no token and was never reused anywhere else in the app. It's now
- * the second stop in the app's signature gradient (colors.gradientBrand)
- * used across the floating tab bar's active pill, primary CTAs, the login
- * mark, the assistant's user bubble, and the admin dashboard's main actions —
- * see each screen's own comment for where it's used. `surface` was also
- * deepened slightly (was #0F1420) so cards separate more clearly from the
- * new glass/blur surfaces introduced alongside it.
+ * Deep indigo surfaces for night-time studying, a warm coral for every
+ * action and selection, lavender reserved for math, gold for points and
+ * in-progress badges. Each colour has ONE job, so a student can read a
+ * screen from its colours alone. Token names are unchanged from the old
+ * cyan theme, so every screen picks the new palette up without edits.
+ * All text colours pass WCAG 4.5:1 on every surface below (textFaint is
+ * the tightest at ~4.6:1 on surfaceAlt).
  */
 
 export const colors = {
   // Brand
-  primary: '#22D3EE', // bright electric cyan — actions, links, primary buttons
-  primaryDark: '#06B6D4', // pressed/active state, gradients
-  // Cyan is a *light* color, so plain white text/icons on a solid primary
-  // button wash out — use this dark navy instead anywhere text/icons sit on
-  // top of colors.primary (button labels, the profile avatar initial, a
-  // selected chip's label, a spinner over a primary button, etc).
-  onPrimary: '#04212B',
-  accent: '#F97316', // warm orange highlight — badges, in-progress indicators, small emphasis touches
-  accentDark: '#C2410C',
-  violet: '#6D5DF6', // the tail color of the Omega icon's own gradient — see file comment above
-  violetDark: '#4C3FCB',
+  primary: '#FF7A66', // coral — buttons, links, the selected choice
+  primaryDark: '#E8604E', // pressed state
+  // Text/icons that sit ON a coral fill (button labels, a selected chip).
+  onPrimary: '#2A0F12',
+  accent: '#FFC75F', // gold — points, in-progress, "needs attention" badges
+  accentDark: '#D9A13A',
+  violet: '#B9A8FF', // lavender — math, formulas, secondary highlights
+  violetDark: '#8F7CF0',
 
   // Feedback
-  success: '#22C55E',
-  danger: '#F87171',
-  dangerSurface: '#2B1116',
+  success: '#4ADE80',
+  danger: '#FB5A7A', // rose — wrong answers/destructive; always shown with an icon
+  dangerSurface: '#3A1530',
 
   // Text
-  text: '#F1F5F9',
-  textMuted: '#8B95A8',
-  textFaint: '#5B6472',
+  text: '#F3F0FF',
+  textMuted: '#B3ADD9',
+  textFaint: '#9690C6',
 
-  // Surfaces — layered near-black, slightly blue-tinted grays so
-  // cards/inputs read as distinct elevation levels rather than flat
-  // silhouettes.
-  background: '#05070C',
-  surface: '#10182B',
-  surfaceAlt: '#161D2E',
-  border: '#232C42',
+  // Surfaces — layered indigo, lightest on top.
+  background: '#120F2A',
+  surface: '#1D1A3D',
+  surfaceAlt: '#26224F',
+  border: '#34306A',
 } as const;
 
-/** The app's signature brand gradient — cyan into violet, matching the tab
- * icons. Pass straight to <LinearGradient colors={colors.gradientBrand} .../>
- * for any "primary" surface: CTAs, the active tab pill, the login mark, the
- * assistant's own chat bubble, etc. Angle-wise this reads best roughly
- * left-to-right / top-left-to-bottom-right (start {x:0,y:0}, end {x:1,y:1}). */
-export const gradientBrand = ['#22D3EE', '#6D5DF6'] as const;
+/** The brand gradient — kept almost flat on purpose (coral into a slightly
+ * warmer coral) so primary buttons read as solid coral, not a neon ramp.
+ * Still an array so existing <LinearGradient colors={gradientBrand}> calls
+ * keep working. */
+export const gradientBrand = ['#FF7A66', '#FF8F6B'] as const;
 
-/** App-wide type family — Cairo (Google Fonts), loaded in app/_layout.tsx
+/** App-wide type family — Readex Pro (Google Fonts; replaced Cairo in the
+ * 2026-12 redesign — same full Arabic + Latin coverage, rounder and more
+ * modern). Historical notes below refer to Cairo, loaded in app/_layout.tsx
  * via @expo-google-fonts/cairo before anything renders. Chosen over the
  * platform default (Roboto/San Francisco) specifically because it has full,
  * matching Arabic *and* Latin glyph sets drawn in the same geometric voice —
@@ -71,10 +59,10 @@ export const gradientBrand = ['#22D3EE', '#6D5DF6'] as const;
  * too so the most-read surfaces pick it up even where that global default
  * doesn't apply. */
 export const fonts = {
-  regular: 'Cairo_400Regular',
-  medium: 'Cairo_500Medium',
-  semiBold: 'Cairo_600SemiBold',
-  bold: 'Cairo_700Bold',
+  regular: 'ReadexPro_400Regular',
+  medium: 'ReadexPro_500Medium',
+  semiBold: 'ReadexPro_600SemiBold',
+  bold: 'ReadexPro_700Bold',
   // Any run of English letters/digits (a formula, a unit, a plain English
   // word sitting inside an Arabic sentence) renders in this instead of
   // Cairo — see MathText.tsx's splitLatinRuns. STIX Two Text (Google
@@ -127,9 +115,9 @@ export const spacing = {
  * opaque than a light-theme shadow would need, since a soft shadow barely
  * separates from an already-dark background otherwise. */
 export const cardShadow = {
-  shadowColor: '#000000',
+  shadowColor: '#05031A',
   shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.4,
+  shadowOpacity: 0.35,
   shadowRadius: 8,
   elevation: 4,
 } as const;

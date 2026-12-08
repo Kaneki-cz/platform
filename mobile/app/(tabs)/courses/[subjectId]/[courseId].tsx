@@ -34,7 +34,7 @@ type TimelineItem =
 // so browsing a chapter's lectures feels like the same app as browsing its
 // chapters, not a plain list bolted on afterwards.
 const ACCENT_GRADIENT = [colors.primary, colors.violet] as const;
-const SCRIM_GRADIENT = ['transparent', 'rgba(5, 7, 12, 0.92)'] as const;
+const SCRIM_GRADIENT = ['transparent', 'rgba(18, 15, 42, 0.92)'] as const;
 
 const STRINGS = {
   ar: {
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(5, 7, 12, 0.55)',
+    backgroundColor: 'rgba(18, 15, 42, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   // Android-first — needs its own small dialog instead). ---------------
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(5, 7, 12, 0.72)',
+    backgroundColor: 'rgba(18, 15, 42, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,

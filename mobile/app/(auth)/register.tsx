@@ -64,14 +64,14 @@ export default function RegisterScreen() {
       <TextInput
         style={styles.input}
         placeholder={t.fullName}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         value={fullName}
         onChangeText={setFullName}
       />
       <TextInput
         style={styles.input}
         placeholder={t.email}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
@@ -80,7 +80,7 @@ export default function RegisterScreen() {
       <TextInput
         style={styles.input}
         placeholder={t.password}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         secureTextEntry
         value={password}
         onChangeText={setPassword}

@@ -16,6 +16,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import { ApiError, getAttemptResult, getExamStatus, saveExamDraft, startExam, submitExam } from '@/lib/api';
 import type { ExamAnswerSubmit, ExamQuestionForStudent, ExamStartResult, ExamStatus, ExamSubmitResult } from '@/lib/types';
+import { FORWARD_CHEVRON } from '@/lib/rtl';
 
 const STRINGS = {
   ar: {
@@ -178,7 +179,7 @@ function formatDuration(totalSeconds: number): string {
 
 function formatWhen(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString('ar-EG-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 function orderedChoices(q: ExamQuestionForStudent): [string, string][] {
@@ -430,7 +431,7 @@ export default function ExamScreen() {
                     </Text>
                   )}
                   {isFlagged ? <Ionicons name="flag" size={15} color={colors.accent} /> : null}
-                  <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+                  <Ionicons name={FORWARD_CHEVRON} size={16} color={colors.textFaint} />
                 </PressableScale>
               </Animated.View>
             );
@@ -874,7 +875,7 @@ function IntroView({
                   {Math.round(h.score_percent ?? 0)}%
                 </Text>
               )}
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name={FORWARD_CHEVRON} size={16} color={colors.textFaint} />
             </Pressable>
           ))}
         </Animated.View>

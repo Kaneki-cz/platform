@@ -544,7 +544,7 @@ export default function AssistantScreen() {
         <TextInput
           style={styles.input}
           placeholder={atLimit ? t.placeholderAtLimit : t.placeholderNormal}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={colors.textFaint}
           value={input}
           onChangeText={setInput}
           onSubmitEditing={send}

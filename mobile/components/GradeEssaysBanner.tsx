@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { colors, fonts, radius, spacing } from '@/constants/theme';
+import { FORWARD_CHEVRON } from '@/lib/rtl';
 
 /** "N essay answers to grade" — shown on every teacher screen for an exam
  * (exam list card, questions, attempts, analytics) so the grading screen is
@@ -18,14 +19,14 @@ export function GradeEssaysBanner({ examId, count, style }: { examId: string; co
         style={[styles.banner, style]}
         onPress={() => router.push(`/admin/exam/${examId}/review`)}
         accessibilityRole="button"
-        accessibilityLabel={`Grade ${count} essay answer${count === 1 ? '' : 's'}`}
+        accessibilityLabel={`صحّح ${count} إجابة مقالية`}
       >
         <Ionicons name="create-outline" size={18} color={colors.accent} />
         <Text style={styles.text}>
-          {count} essay answer{count === 1 ? '' : 's'} to grade
+          {count === 1 ? 'إجابة مقالية واحدة مستنية التصحيح' : `${count} إجابات مقالية مستنية التصحيح`}
         </Text>
-        <Text style={styles.cta}>Grade now</Text>
-        <Ionicons name="chevron-forward" size={16} color={colors.accent} />
+        <Text style={styles.cta}>صحّح دلوقتي</Text>
+        <Ionicons name={FORWARD_CHEVRON} size={16} color={colors.accent} />
       </Pressable>
     </Animated.View>
   );

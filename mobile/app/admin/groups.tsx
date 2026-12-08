@@ -56,7 +56,7 @@ export default function MyGroupsScreen() {
       setGroups((prev) => [...prev, created]);
       setNewGroupName('');
     } catch (e) {
-      setGroupError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setGroupError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setGroupSubmitting(false);
     }
@@ -65,19 +65,19 @@ export default function MyGroupsScreen() {
   const onDeleteGroup = (groupId: string, groupName: string) => {
     if (!teacher) return;
     Alert.alert(
-      'Delete group?',
-      `"${groupName}" will be removed. Students currently in this group will become ungrouped.`,
+      'تمسح المجموعة؟',
+      `هتتمسح "${groupName}"، والطلاب اللي فيها هيبقوا من غير مجموعة.`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'إلغاء', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'مسح',
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteTeacherGroup(teacher.id, groupId);
               setGroups((prev) => prev.filter((g) => g.id !== groupId));
             } catch (e) {
-              Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong.');
+              Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
             }
           },
         },
@@ -97,7 +97,7 @@ export default function MyGroupsScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.emptyText}>
-          Your account isn't linked to a teacher card yet — ask an admin to link it before you can create groups.
+          حسابك لسه مش مربوط بكارت مدرس — اطلب من الأدمن يربطه عشان تقدر تعمل مجموعات.
         </Text>
       </View>
     );
@@ -106,7 +106,7 @@ export default function MyGroupsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.xl }}>
       <Text style={styles.hint}>
-        Create named groups for your students. Students pick a group the first time they open one of your lessons.
+        اعمل مجموعات لطلابك. الطالب بيختار مجموعته أول مرة يفتح محاضرة من محاضراتك.
       </Text>
 
       {groups.length > 0 ? (
@@ -126,24 +126,24 @@ export default function MyGroupsScreen() {
                   }
                   hitSlop={8}
                 >
-                  <Text style={styles.scanLinkText}>📷 Scan attendance</Text>
+                  <Text style={styles.scanLinkText}>📷 تسجيل الحضور</Text>
                 </Pressable>
                 <Pressable onPress={() => onDeleteGroup(g.id, g.name)} hitSlop={8}>
-                  <Text style={styles.removeText}>Delete</Text>
+                  <Text style={styles.removeText}>مسح</Text>
                 </Pressable>
               </View>
             </View>
           ))}
         </View>
       ) : (
-        <Text style={styles.empty}>No groups yet — add one below.</Text>
+        <Text style={styles.empty}>مفيش مجموعات لسه — ضيف واحدة تحت.</Text>
       )}
 
       <View style={styles.groupInputRow}>
         <TextInput
           style={[styles.input, styles.groupInput]}
-          placeholder="Group name, e.g. المجموعة أ"
-          placeholderTextColor="#9ca3af"
+          placeholder="اسم المجموعة، مثلًا: المجموعة أ"
+          placeholderTextColor={colors.textFaint}
           value={newGroupName}
           onChangeText={setNewGroupName}
         />
@@ -155,7 +155,7 @@ export default function MyGroupsScreen() {
           {groupSubmitting ? (
             <ActivityIndicator color="#fff" size="small" />
           ) : (
-            <Text style={styles.groupAddButtonText}>+ Add</Text>
+            <Text style={styles.groupAddButtonText}>+ إضافة</Text>
           )}
         </Pressable>
       </View>

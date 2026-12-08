@@ -48,7 +48,7 @@ export default function ServerSettingsScreen() {
       setUnlocked(true);
       reportServerSettingsAttempt('unlock_success');
     } else {
-      setCodeError('Wrong code.');
+      setCodeError('الكود غلط.');
       reportServerSettingsAttempt('unlock_failed');
     }
   };
@@ -56,11 +56,11 @@ export default function ServerSettingsScreen() {
   const onSave = async () => {
     const trimmed = value.trim().replace(/\/+$/, '');
     if (trimmed && !/^https?:\/\//i.test(trimmed)) {
-      Alert.alert('Invalid URL', 'The server URL should start with http:// or https://');
+      Alert.alert('رابط غير صحيح', 'رابط السيرفر لازم يبدأ بـ http:// أو https://');
       return;
     }
     await setApiBaseUrlOverride(trimmed || null);
-    Alert.alert('Saved', trimmed ? 'The app will now use this server.' : 'Reverted to the default server.', [
+    Alert.alert('اتحفظ', trimmed ? 'التطبيق هيستخدم السيرفر ده دلوقتي.' : 'رجعنا للسيرفر الافتراضي.', [
       { text: 'OK', onPress: () => router.back() },
     ]);
   };
@@ -74,11 +74,11 @@ export default function ServerSettingsScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.lockedBox}>
-          <Text style={styles.title}>Access Code</Text>
+          <Text style={styles.title}>كود الدخول</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter access code"
-            placeholderTextColor="#9ca3af"
+            placeholder="اكتب كود الدخول"
+            placeholderTextColor={colors.textFaint}
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
@@ -91,7 +91,7 @@ export default function ServerSettingsScreen() {
           />
           {codeError ? <Text style={styles.error}>{codeError}</Text> : null}
           <Pressable style={styles.button} onPress={onUnlock}>
-            <Text style={styles.buttonText}>Unlock</Text>
+            <Text style={styles.buttonText}>فتح</Text>
           </Pressable>
         </View>
       </View>
@@ -100,19 +100,19 @@ export default function ServerSettingsScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
-      <Text style={styles.title}>Server Connection</Text>
+      <Text style={styles.title}>الاتصال بالسيرفر</Text>
       <Text style={styles.hint}>
-        By default the app connects to: {'\n'}
+        التطبيق بيتصل افتراضيًا بـ: {'\n'}
         <Text style={styles.mono}>{getDefaultApiBaseUrl()}</Text>
         {'\n\n'}
-        If someone gave you a different server address to test with (e.g. an ngrok link), paste it below. Leave it
-        empty and save to go back to the default.
+        لو حد اداك عنوان سيرفر تاني للتجربة (زي رابط ngrok)، الصقه تحت. سيبه فاضي
+        واحفظ عشان ترجع للافتراضي.
       </Text>
 
       <TextInput
         style={styles.input}
         placeholder="https://example.ngrok-free.app"
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
@@ -121,10 +121,10 @@ export default function ServerSettingsScreen() {
       />
 
       <Pressable style={styles.button} onPress={onSave}>
-        <Text style={styles.buttonText}>Save</Text>
+        <Text style={styles.buttonText}>حفظ</Text>
       </Pressable>
       <Pressable style={styles.clearButton} onPress={onClear}>
-        <Text style={styles.clearButtonText}>Clear override</Text>
+        <Text style={styles.clearButtonText}>رجوع للافتراضي</Text>
       </Pressable>
     </ScrollView>
   );

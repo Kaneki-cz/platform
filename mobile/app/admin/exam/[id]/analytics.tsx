@@ -15,7 +15,7 @@ function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
   const s = Math.round(seconds);
   const m = Math.floor(s / 60);
-  return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+  return m > 0 ? `${m} د ${s % 60} ث` : `${s} ث`;
 }
 
 /** Bar colour by how many got it right: red under 40%, orange under 70%,
@@ -52,7 +52,7 @@ export default function ExamAnalyticsScreen() {
     return (
       <View style={[styles.container, styles.centered]}>
         <Ionicons name="cloud-offline-outline" size={28} color={colors.textMuted} />
-        <Text style={styles.empty}>Couldn't load analytics. Check your connection and reopen this screen.</Text>
+        <Text style={styles.empty}>مقدرناش نحمّل الإحصائيات. اتأكد من النت وافتح الشاشة تاني.</Text>
       </View>
     );
   }
@@ -81,18 +81,17 @@ export default function ExamAnalyticsScreen() {
           </Text>
           <GradeEssaysBanner examId={id} count={data.pending_reviews} style={{ marginBottom: spacing.md }} />
           <Animated.View entering={FadeInDown.duration(350)} style={styles.summaryCard}>
-            <Stat label="Pass rate" value={data.pass_rate} suffix="%" scale={100} />
-            <Stat label="Avg score" value={data.average_score} suffix="%" />
+            <Stat label="نسبة النجاح" value={data.pass_rate} suffix="%" scale={100} />
+            <Stat label="متوسط الدرجة" value={data.average_score} suffix="%" />
             <View style={styles.stat}>
               <Text style={styles.statValue}>{formatDuration(data.average_duration_seconds)}</Text>
-              <Text style={styles.statLabel}>Avg time</Text>
+              <Text style={styles.statLabel}>متوسط الوقت</Text>
             </View>
           </Animated.View>
           <Text style={styles.meta}>
-            {data.attempt_count} attempt{data.attempt_count === 1 ? '' : 's'} by {data.student_count} student
-            {data.student_count === 1 ? '' : 's'} · pass mark {data.passing_percent}%
+            {data.attempt_count} محاولة من {data.student_count} طالب · درجة النجاح {data.passing_percent}%
           </Text>
-          {data.attempt_count > 0 ? <Text style={styles.sectionTitle}>Questions, hardest first</Text> : null}
+          {data.attempt_count > 0 ? <Text style={styles.sectionTitle}>الأسئلة، الأصعب الأول</Text> : null}
         </View>
       }
       renderItem={({ item, index }) => (
@@ -107,7 +106,7 @@ export default function ExamAnalyticsScreen() {
       ListEmptyComponent={
         <View style={styles.emptyBox}>
           <Ionicons name="bar-chart-outline" size={28} color={colors.textFaint} />
-          <Text style={styles.empty}>No submitted attempts yet. Numbers show up here once students finish this exam.</Text>
+          <Text style={styles.empty}>لسه مفيش محاولات متسلّمة. الأرقام هتظهر هنا لما الطلاب يخلّصوا الامتحان.</Text>
         </View>
       }
     />
@@ -134,13 +133,13 @@ function EssayCard({ q, index, examId }: { q: QuestionAnalytics; index: number; 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.rank}>#{index + 1} · Essay</Text>
+        <Text style={styles.rank}>#{index + 1} · مقالي</Text>
         {graded > 0 && q.average_points != null ? (
           <Text style={[styles.rate, { color: rateColor(q.correct_rate) }]}>
-            avg {Math.round(q.average_points * 10) / 10}/{max} pts
+            المتوسط {Math.round(q.average_points * 10) / 10}/{max} درجة
           </Text>
         ) : (
-          <Text style={[styles.rate, { color: colors.textMuted }]}>Not graded yet</Text>
+          <Text style={[styles.rate, { color: colors.textMuted }]}>لسه متصححش</Text>
         )}
       </View>
       <MathText text={q.prompt} color={colors.text} fontSize={14} />
@@ -150,7 +149,7 @@ function EssayCard({ q, index, examId }: { q: QuestionAnalytics; index: number; 
         </View>
       ) : null}
       <Text style={styles.metaSmall}>
-        {graded} graded · {pending} waiting for you
+        {graded} متصحح · {pending} مستنيين تصحيحك
       </Text>
       {pending > 0 ? <GradeEssaysBanner examId={examId} count={pending} style={{ marginTop: spacing.sm }} /> : null}
     </View>
@@ -166,7 +165,7 @@ function QuestionCard({ q, index }: { q: QuestionAnalytics; index: number }) {
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <Text style={styles.rank}>#{index + 1}</Text>
-        <Text style={[styles.rate, { color }]}>{pct}% correct</Text>
+        <Text style={[styles.rate, { color }]}>{pct}% صح</Text>
       </View>
       <MathText text={q.prompt} color={colors.text} fontSize={14} />
       <View style={styles.track}>
@@ -208,7 +207,7 @@ function QuestionCard({ q, index }: { q: QuestionAnalytics; index: number }) {
         <View style={styles.wrongNote}>
           <Ionicons name="alert-circle-outline" size={14} color={colors.accent} />
           <View style={styles.wrongTextRow}>
-            <Text style={styles.wrongText}>Most common wrong answer:</Text>
+            <Text style={styles.wrongText}>أكتر إجابة غلط:</Text>
             <MathText text={q.most_common_wrong.label ?? q.most_common_wrong.answer} color={colors.text} fontSize={12.5} />
             <Text style={styles.wrongText}>({q.most_common_wrong.count})</Text>
           </View>

@@ -36,7 +36,7 @@ export default function CreateCourseScreen() {
   const pickCover = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setError('Photo library permission is required to pick a photo.');
+      setError('محتاجين إذن الوصول للصور عشان تختار صورة.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -54,7 +54,7 @@ export default function CreateCourseScreen() {
       setCoverPreview(croppedUri);
     } catch (e) {
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
-      setError(`Photo upload failed: ${detail}`);
+      setError(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingPhoto(false);
     }
@@ -75,7 +75,7 @@ export default function CreateCourseScreen() {
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error('Create chapter failed:', e instanceof ApiError ? { status: e.status, message: e.message } : e);
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
@@ -83,24 +83,24 @@ export default function CreateCourseScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.xl }}>
-      <Text style={styles.label}>Chapter title</Text>
+      <Text style={styles.label}>عنوان الفصل</Text>
       <TextInput
         style={styles.input}
         placeholder="e.g. الفصل الأول: التيار الكهربي"
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.textFaint}
         value={title}
         onChangeText={setTitle}
         autoFocus
       />
       <TextInput
         style={styles.input}
-        placeholder="Description (optional)"
-        placeholderTextColor="#9ca3af"
+        placeholder="الوصف (اختياري)"
+        placeholderTextColor={colors.textFaint}
         value={description}
         onChangeText={setDescription}
       />
 
-      <Text style={styles.label}>Grade level</Text>
+      <Text style={styles.label}>الصف الدراسي</Text>
       <View style={styles.chipRow}>
         {GRADE_LEVELS.map((g) => (
           <Pressable
@@ -113,7 +113,7 @@ export default function CreateCourseScreen() {
         ))}
       </View>
 
-      <Text style={styles.label}>Cover image (optional)</Text>
+      <Text style={styles.label}>صورة الغلاف (اختياري)</Text>
       <Pressable style={styles.photoPickerButton} onPress={pickCover} disabled={uploadingPhoto}>
         {uploadingPhoto ? (
           <ActivityIndicator color={colors.primary} />
@@ -122,13 +122,13 @@ export default function CreateCourseScreen() {
         ) : coverImageUrl ? (
           <ResolvedImage url={coverImageUrl} style={StyleSheet.absoluteFill} containerStyle={StyleSheet.absoluteFill} />
         ) : (
-          <Text style={styles.photoPickerText}>📤 Cover image</Text>
+          <Text style={styles.photoPickerText}>📤 صورة الغلاف</Text>
         )}
       </Pressable>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable style={styles.button} onPress={onSubmit} disabled={submitting}>
-        {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Add Chapter</Text>}
+        {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>إضافة الفصل</Text>}
       </Pressable>
 
       <ImageCropModal
@@ -136,7 +136,7 @@ export default function CreateCourseScreen() {
         imageUri={rawImage?.rawUri ?? null}
         initialSize={rawImage ? { width: rawImage.width, height: rawImage.height } : null}
         aspectRatio={16 / 9}
-        title="Crop cover image"
+        title="قص صورة الغلاف"
         onCancel={() => setRawImage(null)}
         onDone={onCropDone}
       />

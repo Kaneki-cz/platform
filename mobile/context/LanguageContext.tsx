@@ -8,18 +8,13 @@ interface LanguageContextValue {
   toggleLanguage: () => void;
 }
 
-// The app's UI language is now fixed to English everywhere — student-facing
-// screens, admin screens, the Assistant tab's own chrome, all of it. This was
-// an explicit product decision, not a bug: Arabic CONTENT typed by
-// admins/teachers (course titles, lesson text, question prompts, chat
-// messages...) is backend data and was never part of this toggle in the
-// first place, so it's completely unaffected — only each screen's own UI
-// strings (its STRINGS.ar/STRINGS.en table) are pinned to 'en' here.
-// setLanguage/toggleLanguage are kept as harmless no-ops (rather than
-// stripped out, which would mean touching every screen that destructures
-// them) so nothing can silently flip the UI back to Arabic.
+// The app's UI language is Arabic everywhere (2026 redesign), and the
+// layout runs right-to-left (see app/_layout.tsx's I18nManager.forceRTL).
+// Each screen keeps its STRINGS.ar/STRINGS.en table; only 'ar' is served.
+// setLanguage/toggleLanguage stay as no-ops so screens that destructure
+// them don't need touching.
 const FIXED_VALUE: LanguageContextValue = {
-  language: 'en',
+  language: 'ar',
   setLanguage: () => {},
   toggleLanguage: () => {},
 };
@@ -27,10 +22,10 @@ const FIXED_VALUE: LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue>(FIXED_VALUE);
 
 /**
- * App-wide UI language provider — see the fixed-to-English note above.
+ * App-wide UI language provider — see the Arabic-only note above.
  * Still wraps the whole app (app/_layout.tsx) and still exposes the same
  * useLanguage() shape every screen already calls, so no other file needs to
- * change; every consumer just always reads back 'en' now.
+ * change; every consumer reads back 'ar'.
  */
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   return <LanguageContext.Provider value={FIXED_VALUE}>{children}</LanguageContext.Provider>;

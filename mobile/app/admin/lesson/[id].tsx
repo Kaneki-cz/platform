@@ -83,7 +83,7 @@ export default function ManageLessonQuestionsScreen() {
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setError('Photo library permission is required to pick a photo.');
+      setError('محتاجين إذن الوصول للصور عشان تختار صورة.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -101,7 +101,7 @@ export default function ManageLessonQuestionsScreen() {
       setImagePreview(croppedUri);
     } catch (e) {
       const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
-      setError(`Image upload failed: ${detail}`);
+      setError(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingImage(false);
     }
@@ -131,7 +131,7 @@ export default function ManageLessonQuestionsScreen() {
 
     const usedChoices = CHOICE_KEYS.filter((k) => choiceTexts[k].trim().length > 0);
     if (questionType === 'multiple_choice' && usedChoices.length < 2) {
-      setError('Add at least 2 choices.');
+      setError('ضيف اختيارين على الأقل.');
       return;
     }
 
@@ -158,17 +158,17 @@ export default function ManageLessonQuestionsScreen() {
       resetForm();
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const onDelete = (questionId: string) => {
-    Alert.alert('Delete question?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('تمسح السؤال؟', 'مينفعش ترجّعه بعد كده.', [
+      { text: 'إلغاء', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'مسح',
         style: 'destructive',
         onPress: async () => {
           try {
@@ -176,7 +176,7 @@ export default function ManageLessonQuestionsScreen() {
             if (editingId === questionId) resetForm();
             load();
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof ApiError ? e.message : 'Something went wrong.');
+            Alert.alert('مقدرناش نمسح', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
           }
         },
       },
@@ -203,7 +203,7 @@ export default function ManageLessonQuestionsScreen() {
       });
       load();
     } catch (e) {
-      Alert.alert('Could not duplicate', e instanceof ApiError ? e.message : 'Something went wrong.');
+      Alert.alert('مقدرناش ننسخ', e instanceof ApiError ? e.message : 'حصلت مشكلة.');
     }
   };
 
@@ -224,11 +224,11 @@ export default function ManageLessonQuestionsScreen() {
               🎬 {lesson.title}
             </Text>
           </View>
-          <Text style={styles.title}>Quiz Questions</Text>
+          <Text style={styles.title}>أسئلة الكويز</Text>
           <Text style={styles.hint}>
-            Questions sharing the same "pause at" second appear together as one mini-quiz when the video reaches
-            that point. Leave "pause at" empty to show a question once the video ends instead. A student must score
-            ≥75% on a part's quiz before the next lecture unlocks.
+            الأسئلة اللي ليها نفس ثانية "التوقف" بتظهر مع بعض ككويز صغير لما الفيديو يوصل للنقطة دي.
+            سيب "التوقف" فاضي عشان السؤال يظهر في آخر الفيديو. الطالب لازم يجيب 75% أو أكتر في كويز
+            الجزء عشان المحاضرة اللي بعدها تتفتح.
           </Text>
         </>
       }
@@ -248,10 +248,10 @@ export default function ManageLessonQuestionsScreen() {
               />
               <View style={styles.chipsRow}>
                 <Text style={styles.chip}>
-                  {item.question_type === 'multiple_choice' ? 'Multiple choice' : 'Text answer'}
+                  {item.question_type === 'multiple_choice' ? 'اختيار من متعدد' : 'إجابة مكتوبة'}
                 </Text>
                 <Text style={[styles.chip, styles.chipPause]}>
-                  ⏱ {item.pause_at_seconds != null ? `${item.pause_at_seconds}s` : 'end of video'}
+                  ⏱ {item.pause_at_seconds != null ? `${item.pause_at_seconds} ث` : 'آخر الفيديو'}
                 </Text>
               </View>
             </View>
@@ -270,26 +270,26 @@ export default function ManageLessonQuestionsScreen() {
           </View>
         </Pressable>
       )}
-      ListEmptyComponent={<Text style={styles.empty}>No quiz questions yet — add one below.</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>مفيش أسئلة كويز لسه — ضيف سؤال تحت.</Text>}
       ListFooterComponent={
         <View style={[styles.formCard, { marginTop: questions.length ? 16 : 4 }]}>
           {editingId ? (
             <View style={styles.editBanner}>
-              <Text style={styles.editBannerText}>✏️ Editing question {questions.findIndex((q) => q.id === editingId) + 1}</Text>
+              <Text style={styles.editBannerText}>✏️ بتعدّل السؤال {questions.findIndex((q) => q.id === editingId) + 1}</Text>
             </View>
           ) : (
-            <Text style={styles.formTitle}>➕ Add a question</Text>
+            <Text style={styles.formTitle}>➕ إضافة سؤال</Text>
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>🔀 Question type</Text>
+            <Text style={styles.sectionLabel}>🔀 نوع السؤال</Text>
             <View style={styles.typeToggle}>
               <Pressable
                 style={[styles.typeButton, questionType === 'multiple_choice' && styles.typeButtonActive]}
                 onPress={() => setQuestionType('multiple_choice')}
               >
                 <Text style={[styles.typeButtonText, questionType === 'multiple_choice' && styles.typeButtonTextActive]}>
-                  Multiple choice
+                  اختيار من متعدد
                 </Text>
               </Pressable>
               <Pressable
@@ -297,17 +297,17 @@ export default function ManageLessonQuestionsScreen() {
                 onPress={() => setQuestionType('free_response')}
               >
                 <Text style={[styles.typeButtonText, questionType === 'free_response' && styles.typeButtonTextActive]}>
-                  Text answer
+                  إجابة مكتوبة
                 </Text>
               </Pressable>
             </View>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>❓ Question prompt</Text>
+            <Text style={styles.sectionLabel}>❓ نص السؤال</Text>
             <MathSymbolInput
               style={[styles.input, styles.multiline]}
-              placeholder="Question prompt (supports $math$ and **bold**)"
+              placeholder="نص السؤال (يدعم $math$ و **عريض**)"
               placeholderTextColor={colors.textFaint}
               multiline
               value={prompt}
@@ -317,7 +317,7 @@ export default function ManageLessonQuestionsScreen() {
 
           {questionType === 'multiple_choice' ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>☑️ Choices — tap the correct letter</Text>
+              <Text style={styles.sectionLabel}>☑️ الاختيارات — اضغط على الحرف الصح</Text>
               {choiceToolbar}
               {CHOICE_KEYS.map((key) => (
                 <View key={key} style={styles.choiceInputRow}>
@@ -333,7 +333,7 @@ export default function ManageLessonQuestionsScreen() {
                     <TextInput
                       {...getChoiceFieldProps(key)}
                       style={[styles.input, activeChoiceKey === key && styles.choiceInputFocused]}
-                      placeholder={`Choice ${key}`}
+                      placeholder={`اختيار ${key}`}
                       placeholderTextColor={colors.textFaint}
                     />
                     {choiceTexts[key].trim() ? (
@@ -345,16 +345,16 @@ export default function ManageLessonQuestionsScreen() {
                       />
                     ) : null}
                   </View>
-                  {correctChoice === key ? <Text style={styles.correctTag}>✓ correct</Text> : null}
+                  {correctChoice === key ? <Text style={styles.correctTag}>✓ صح</Text> : null}
                 </View>
               ))}
             </View>
           ) : (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>✅ Correct answer</Text>
+              <Text style={styles.sectionLabel}>✅ الإجابة الصحيحة</Text>
               <MathSymbolInput
                 style={styles.input}
-                placeholder="Correct answer"
+                placeholder="الإجابة الصحيحة"
                 placeholderTextColor={colors.textFaint}
                 value={correctAnswer}
                 onChangeText={setCorrectAnswer}
@@ -363,10 +363,10 @@ export default function ManageLessonQuestionsScreen() {
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>💡 Explanation (optional)</Text>
+            <Text style={styles.sectionLabel}>💡 الشرح (اختياري)</Text>
             <MathSymbolInput
               style={[styles.input, styles.multiline]}
-              placeholder="Shown after answering (optional, supports $math$)"
+              placeholder="بيظهر بعد الإجابة (اختياري، يدعم $math$)"
               placeholderTextColor={colors.textFaint}
               multiline
               value={explanation}
@@ -375,7 +375,7 @@ export default function ManageLessonQuestionsScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>🖼 Diagram / photo (optional)</Text>
+            <Text style={styles.sectionLabel}>🖼 رسم / صورة (اختياري)</Text>
             {imagePreview || imageUrl ? (
               <View style={styles.imagePreviewWrap}>
                 {imagePreview ? (
@@ -390,7 +390,7 @@ export default function ManageLessonQuestionsScreen() {
                 {uploadingImage ? (
                   <ActivityIndicator color={colors.primary} size="small" />
                 ) : (
-                  <Text style={styles.imageButtonText}>{imageUrl ? '🔁 Change image' : '＋ Add image'}</Text>
+                  <Text style={styles.imageButtonText}>{imageUrl ? '🔁 غيّر الصورة' : '＋ إضافة صورة'}</Text>
                 )}
               </Pressable>
               {imageUrl ? (
@@ -402,17 +402,17 @@ export default function ManageLessonQuestionsScreen() {
                   }}
                   disabled={uploadingImage}
                 >
-                  <Text style={styles.imageRemoveText}>Remove</Text>
+                  <Text style={styles.imageRemoveText}>إزالة</Text>
                 </Pressable>
               ) : null}
             </View>
           </View>
 
           <View style={[styles.section, { marginBottom: 0 }]}>
-            <Text style={styles.sectionLabel}>⏱ Pause at (seconds into the video, optional)</Text>
+            <Text style={styles.sectionLabel}>⏱ التوقف عند (ثانية في الفيديو، اختياري)</Text>
             <TextInput
               style={styles.input}
-              placeholder="Leave empty to show at the end of the video"
+              placeholder="سيبه فاضي عشان يظهر في آخر الفيديو"
               placeholderTextColor={colors.textFaint}
               keyboardType="number-pad"
               value={pauseAtSeconds}
@@ -424,14 +424,14 @@ export default function ManageLessonQuestionsScreen() {
           <View style={styles.formActions}>
             {editingId ? (
               <Pressable style={styles.cancelButton} onPress={resetForm}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>إلغاء</Text>
               </Pressable>
             ) : null}
             <Pressable style={[styles.button, styles.formActionsButton]} onPress={onSubmit} disabled={submitting}>
               {submitting ? (
                 <ActivityIndicator color={colors.onPrimary} />
               ) : (
-                <Text style={styles.buttonText}>{editingId ? '💾 Save Changes' : '＋ Add Question'}</Text>
+                <Text style={styles.buttonText}>{editingId ? '💾 حفظ التعديلات' : '＋ إضافة سؤال'}</Text>
               )}
             </Pressable>
           </View>
@@ -443,7 +443,7 @@ export default function ManageLessonQuestionsScreen() {
       imageUri={cropTarget?.rawUri ?? null}
       initialSize={cropTarget ? { width: cropTarget.width, height: cropTarget.height } : null}
       aspectRatio={4 / 3}
-      title="Crop question image"
+      title="قص صورة السؤال"
       onCancel={() => setCropTarget(null)}
       onDone={onCropDone}
     />

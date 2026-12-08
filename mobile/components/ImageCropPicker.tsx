@@ -336,7 +336,7 @@ export function ImageCropModal({ visible, imageUri, initialSize, aspectRatio, ti
       });
       onDone(outPath);
     } catch (e) {
-      setCropError(e instanceof Error ? e.message : 'Could not process this photo.');
+      setCropError(e instanceof Error ? e.message : 'مقدرناش نجهز الصورة دي.');
     } finally {
       setProcessing(false);
     }
@@ -366,15 +366,15 @@ export function ImageCropModal({ visible, imageUri, initialSize, aspectRatio, ti
             )}
           </View>
 
-          <Text style={styles.hint}>Drag to move, pinch with two fingers to zoom</Text>
+          <Text style={styles.hint}>اسحب لتحريك الصورة، وقرّب بصباعين للتكبير</Text>
           {cropError ? <Text style={styles.errorText}>{cropError}</Text> : null}
 
           <View style={styles.actionsRow}>
             <TouchableOpacity style={styles.secondaryButton} onPress={handleReset} disabled={processing}>
-              <Text style={styles.secondaryButtonText}>Reset</Text>
+              <Text style={styles.secondaryButtonText}>إعادة ضبط</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={onCancel} disabled={processing}>
-              <Text style={styles.secondaryButtonText}>Cancel</Text>
+              <Text style={styles.secondaryButtonText}>إلغاء</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.primaryButton, (!naturalSize || processing) && styles.buttonDisabled]}
@@ -384,7 +384,7 @@ export function ImageCropModal({ visible, imageUri, initialSize, aspectRatio, ti
               {processing ? (
                 <ActivityIndicator color={colors.onPrimary} />
               ) : (
-                <Text style={styles.primaryButtonText}>Done</Text>
+                <Text style={styles.primaryButtonText}>تم</Text>
               )}
             </TouchableOpacity>
           </View>

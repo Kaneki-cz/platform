@@ -15,6 +15,7 @@ import {
 
 import { MathText, toSubUnicode, toSupUnicode } from '@/components/MathText';
 import { colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
+import { alignFor } from '@/lib/rtl';
 
 // Persists which plain symbols (Greek letters, operators, …) get tapped
 // most, so the "الأكتر استخدامًا" quick row can surface them without
@@ -1588,7 +1589,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
     textAlignVertical: 'top',
-    textAlign: 'left',
+    textAlign: alignFor(false),
     writingDirection: 'ltr',
   },
   eqToolbar: { marginTop: spacing.sm },

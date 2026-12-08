@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(5, 7, 12, 0.94)',
+    backgroundColor: 'rgba(18, 15, 42, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },
