@@ -17,7 +17,7 @@ import {
 import { ApiError, getCourse, listProgress, redeemLessonCode } from '@/lib/api';
 import { ResolvedImage } from '@/components/ResolvedImage';
 import { useLanguage } from '@/context/LanguageContext';
-import { cardShadow, colors, gradientBrand, radius, spacing } from '@/constants/theme';
+import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import type { CourseDetail, ExamSummary, Lesson } from '@/lib/types';
 
 // The chapter/lecture list interleaves standalone exams with lessons by
@@ -27,14 +27,6 @@ import type { CourseDetail, ExamSummary, Lesson } from '@/lib/types';
 type TimelineItem =
   | { kind: 'lesson'; lesson: Lesson; lessonIndex: number }
   | { kind: 'exam'; exam: ExamSummary };
-
-// Same poster-grid visual language as the chapter grid one level up (see
-// app/(tabs)/courses/[subjectId]/index.tsx's ACCENT_GRADIENT/SCRIM_GRADIENT)
-// — lectures now get the same cover-art card treatment chapters already had,
-// so browsing a chapter's lectures feels like the same app as browsing its
-// chapters, not a plain list bolted on afterwards.
-const ACCENT_GRADIENT = [colors.primary, colors.violet] as const;
-const SCRIM_GRADIENT = ['transparent', 'rgba(18, 15, 42, 0.92)'] as const;
 
 const STRINGS = {
   ar: {
@@ -61,6 +53,11 @@ const STRINGS = {
     examPassed: 'ناجح ✓',
     examStart: 'ابدأ الامتحان',
     examRetake: 'أعد المحاولة',
+    lectureN: (n: number) => `المحاضرة ${n}`,
+    statusDone: 'خلصتها',
+    statusProgress: (p: number) => `شغال فيها · ${p}%`,
+    statusStart: 'ابدأ المحاضرة',
+    statusNext: 'المحاضرة الجاية',
   },
   en: {
     chapterProgress: (percent: number) => `Chapter progress: ${percent}%`,
@@ -86,6 +83,11 @@ const STRINGS = {
     examPassed: 'Passed ✓',
     examStart: 'Start exam',
     examRetake: 'Retake',
+    lectureN: (n: number) => `Lecture ${n}`,
+    statusDone: 'Done',
+    statusProgress: (p: number) => `In progress · ${p}%`,
+    statusStart: 'Start lecture',
+    statusNext: 'Up next',
   },
 };
 
@@ -175,6 +177,29 @@ export default function ChapterLecturesScreen() {
     ? Math.round(lessonPercents.reduce((sum, p) => sum + p, 0) / lessonPercents.length)
     : 0;
 
+  const lessonState = (index: number) => {
+    const lessonItem = course.lessons[index];
+    const percent = progressByLesson[lessonItem.id] ?? 0;
+    // Locked until the lecture right before it has its segment quizzes
+    // cleared (LessonOut.quiz_passed, computed server-side per student);
+    // the first lecture in a chapter is never locked by this rule.
+    const locked = index > 0 && !course.lessons[index - 1].quiz_passed;
+    // An earlier standalone exam not passed yet (Lesson.locked_by_exam,
+    // already accounts for exempt_from_exam_gate). Beats the code gate:
+    // no point redeeming a code for a lecture still blocked by an exam.
+    const examLocked = !locked && lessonItem.locked_by_exam;
+    // The teacher generated codes for this lecture and this student hasn't
+    // redeemed one (requires_code/code_unlocked on lib/types.ts's Lesson).
+    const codeLocked = !locked && !examLocked && lessonItem.requires_code && !lessonItem.code_unlocked;
+    return { percent, locked, examLocked, codeLocked, anyLocked: locked || examLocked || codeLocked };
+  };
+  // The first open lecture the student hasn't finished — highlighted as
+  // "up next" so it's obvious where to continue.
+  const nextLessonId = course.lessons.find((_, i) => {
+    const st = lessonState(i);
+    return !st.anyLocked && st.percent < 100;
+  })?.id;
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{course.title}</Text>
@@ -200,148 +225,119 @@ export default function ChapterLecturesScreen() {
       <FlatList
         data={timeline}
         keyExtractor={(item) => (item.kind === 'lesson' ? item.lesson.id : `exam-${item.exam.id}`)}
-        // Same "don't squeeze a single card into a half-width cell" rule as
-        // the chapter grid one level up (app/(tabs)/courses/[subjectId]/index.tsx's
-        // CourseGrid) — a lone lecture/exam gets one full-width column instead
-        // of looking stranded next to empty space. The `key` change (not just
-        // `numColumns`) is required for FlatList to actually re-layout — see
-        // RN's own "Changing numColumns on the fly is not supported" warning.
-        numColumns={timeline.length <= 1 ? 1 : 2}
-        key={`timeline-${timeline.length <= 1 ? 1 : 2}col`}
-        columnWrapperStyle={timeline.length > 1 ? { gap: spacing.sm } : undefined}
-        contentContainerStyle={{ paddingTop: 16 }}
-        renderItem={({ item }) => {
-          const isWide = timeline.length <= 1;
+        contentContainerStyle={{ paddingTop: spacing.lg, paddingBottom: spacing.xl }}
+        renderItem={({ item, index: row }) => {
+          // A vertical timeline: a rail of status dots joined by a line, so
+          // the order, what's done and what's locked read at a glance —
+          // instead of a grid of look-alike poster cards.
+          const rail = (node: React.ReactNode) => (
+            <View style={styles.rail}>
+              <View style={[styles.railLine, row === 0 && styles.railLineHidden]} />
+              {node}
+              <View style={[styles.railLine, row === timeline.length - 1 && styles.railLineHidden]} />
+            </View>
+          );
+
           if (item.kind === 'exam') {
             const exam = item.exam;
             return (
-              <Pressable
-                style={({ pressed }) => [styles.posterCard, pressed && styles.posterCardPressed]}
-                onPress={() => router.push(`/exams/${exam.id}`)}
-              >
-                <View style={[styles.posterCoverWrap, styles.examCoverWrap, isWide && styles.posterCoverWrapWide]}>
-                  <View style={[styles.posterCover, styles.examIconFill]}>
-                    <Text style={styles.examPosterIcon}>📝</Text>
-                  </View>
-                  <LinearGradient colors={SCRIM_GRADIENT} style={styles.posterScrim} pointerEvents="none" />
-                  <View style={styles.examPosterLabel}>
-                    <Text style={styles.examPosterLabelText}>{t.examBadge}</Text>
-                  </View>
-                  {exam.passed ? (
-                    <View style={[styles.posterStatusBadge, styles.statusBadgeDone]}>
-                      <Text style={styles.statusIconDone}>✓</Text>
-                    </View>
-                  ) : null}
-                </View>
-                <Text style={styles.posterTitle} numberOfLines={2}>
-                  {exam.title}
-                </Text>
-                <Text style={styles.posterSubText}>
-                  {t.examQuestionCount(exam.question_count)}
-                  {!exam.passed ? ` · ${exam.passed === false ? t.examRetake : t.examStart}` : ''}
-                </Text>
-              </Pressable>
+              <View style={styles.timelineRow}>
+                {rail(
+                  <View style={[styles.node, styles.nodeExam, exam.passed && styles.nodeDone]}>
+                    <Ionicons name={exam.passed ? 'checkmark' : 'document-text'} size={18} color={exam.passed ? colors.background : colors.onPrimary} />
+                  </View>,
+                )}
+                <Pressable
+                  style={({ pressed }) => [styles.rowCard, styles.examCard, pressed && styles.rowCardPressed]}
+                  onPress={() => router.push(`/exams/${exam.id}`)}
+                >
+                  <Text style={styles.examLabel}>{t.examBadge}</Text>
+                  <Text style={styles.rowTitle} numberOfLines={2}>
+                    {exam.title}
+                  </Text>
+                  <Text style={[styles.rowStatus, { color: exam.passed ? colors.success : colors.accent }]}>
+                    {t.examQuestionCount(exam.question_count)} ·{' '}
+                    {exam.passed ? t.examPassed : exam.passed === false ? t.examRetake : t.examStart}
+                  </Text>
+                </Pressable>
+              </View>
             );
           }
 
           const { lesson: lessonItem, lessonIndex: index } = item;
-          const percent = progressByLesson[lessonItem.id] ?? 0;
-          // A lecture is locked until the one right before it has its
-          // segment quizzes cleared (see LessonOut.quiz_passed, computed
-          // server-side per student in the backend's get_course) — the
-          // first lecture in a chapter is never locked by this rule.
-          const locked = index > 0 && !course.lessons[index - 1].quiz_passed;
-          // Independent gate: one or more standalone exams earlier in this
-          // chapter haven't been passed yet (see Lesson.locked_by_exam,
-          // computed server-side — already accounts for
-          // exempt_from_exam_gate). Takes precedence over the code gate
-          // below since there's no point redeeming a code for a lecture
-          // that's still blocked by an earlier exam.
-          const examLocked = !locked && lessonItem.locked_by_exam;
-          // Separate, independent gate: an instructor/admin generated
-          // redemption codes for THIS lecture specifically and this student
-          // hasn't unlocked it yet — see requires_code/code_unlocked on
-          // lib/types.ts's Lesson. A lecture can need both a passed quiz AND
-          // a code; the quiz lock above still takes precedence when both
-          // apply, since there's nothing to redeem a code towards until the
-          // lecture is even reachable in sequence.
-          const codeLocked = !locked && !examLocked && lessonItem.requires_code && !lessonItem.code_unlocked;
-          const anyLocked = locked || examLocked || codeLocked;
+          const { percent, locked, examLocked, codeLocked, anyLocked } = lessonState(index);
+          const done = percent >= 100;
+          const isNext = lessonItem.id === nextLessonId;
+          const statusText = locked
+            ? t.locked
+            : examLocked
+              ? t.lockedByExamBadge
+              : codeLocked
+                ? t.requiresCode
+                : done
+                  ? t.statusDone
+                  : percent > 0
+                    ? t.statusProgress(percent)
+                    : isNext
+                      ? t.statusNext
+                      : t.statusStart;
+          const statusColor = anyLocked ? colors.textFaint : done ? colors.success : colors.primary;
           return (
-            <Pressable
-              style={({ pressed }) => [styles.posterCard, pressed && !anyLocked && styles.posterCardPressed]}
-              onPress={() => {
-                if (locked) {
-                  Alert.alert(t.lockedTitle, t.lockedMessage);
-                } else if (examLocked) {
-                  Alert.alert(t.lockedByExamTitle, t.lockedByExamMessage);
-                } else if (codeLocked) {
-                  setRedeemTarget({ lessonId: lessonItem.id, title: lessonItem.title });
-                } else {
-                  router.push(`/lessons/${lessonItem.id}`);
-                }
-              }}
-            >
-              {/* Poster-style cover (same treatment as a chapter card): cover
-                  art fills the tile, a bottom scrim keeps the index badge
-                  legible over any image, and a dark overlay + lock icon marks
-                  a locked lecture instead of the old inline lock row. */}
-              <View style={[styles.posterCoverWrap, isWide && styles.posterCoverWrapWide]}>
-                <ResolvedImage
-                  url={lessonItem.cover_image_url}
-                  style={styles.posterCover}
-                  containerStyle={styles.posterCover}
-                  resizeMode="contain"
-                  fallback={
-                    <View style={[styles.posterCover, styles.photoPlaceholder]}>
-                      <Ionicons name="film-outline" size={28} color={colors.textFaint} />
-                    </View>
+            <View style={styles.timelineRow}>
+              {rail(
+                <View style={[styles.node, done && styles.nodeDone, anyLocked && styles.nodeLocked, isNext && styles.nodeNext]}>
+                  {done ? (
+                    <Ionicons name="checkmark" size={18} color={colors.background} />
+                  ) : anyLocked ? (
+                    <Ionicons name={examLocked ? 'document-text-outline' : codeLocked ? 'key-outline' : 'lock-closed'} size={15} color={colors.textFaint} />
+                  ) : (
+                    <Text style={[styles.nodeText, isNext && styles.nodeTextNext]}>{index + 1}</Text>
+                  )}
+                </View>,
+              )}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.rowCard,
+                  isNext && styles.rowCardNext,
+                  anyLocked && styles.rowCardLocked,
+                  pressed && !anyLocked && styles.rowCardPressed,
+                ]}
+                onPress={() => {
+                  if (locked) {
+                    Alert.alert(t.lockedTitle, t.lockedMessage);
+                  } else if (examLocked) {
+                    Alert.alert(t.lockedByExamTitle, t.lockedByExamMessage);
+                  } else if (codeLocked) {
+                    setRedeemTarget({ lessonId: lessonItem.id, title: lessonItem.title });
+                  } else {
+                    router.push(`/lessons/${lessonItem.id}`);
                   }
-                />
-                <LinearGradient colors={SCRIM_GRADIENT} style={styles.posterScrim} pointerEvents="none" />
-                <LinearGradient
-                  colors={ACCENT_GRADIENT}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.posterIndexBadge}
-                >
-                  <Text style={styles.posterIndexBadgeText}>{index + 1}</Text>
-                </LinearGradient>
-
-                {anyLocked ? (
-                  <View style={styles.posterLockOverlay}>
-                    <Text style={styles.posterLockIcon}>{examLocked ? '📝' : codeLocked ? '🔑' : '🔒'}</Text>
-                  </View>
-                ) : (
-                  <View style={styles.posterStatusRow}>
-                    {lessonItem.video_url ? (
-                      <View style={[styles.posterStatusBadge, styles.statusBadgeVideo]}>
-                        <Text style={styles.statusIcon}>▶️</Text>
-                      </View>
-                    ) : null}
-                    {percent >= 100 ? (
-                      <View style={[styles.posterStatusBadge, styles.statusBadgeDone]}>
-                        <Text style={styles.statusIconDone}>✓</Text>
-                      </View>
-                    ) : percent > 0 ? (
-                      <View style={[styles.posterStatusBadge, styles.statusBadgeProgress]}>
-                        <Text style={styles.statusPercentText}>{percent}%</Text>
+                }}
+              >
+                <View style={styles.rowInner}>
+                  {lessonItem.cover_image_url ? (
+                    <ResolvedImage
+                      url={lessonItem.cover_image_url}
+                      style={styles.rowThumb}
+                      containerStyle={styles.rowThumb}
+                      resizeMode="cover"
+                    />
+                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.rowKicker}>{t.lectureN(index + 1)}</Text>
+                    <Text style={[styles.rowTitle, anyLocked && styles.rowTitleLocked]} numberOfLines={2}>
+                      {lessonItem.title}
+                    </Text>
+                    <Text style={[styles.rowStatus, { color: statusColor }]}>{statusText}</Text>
+                    {!anyLocked && percent > 0 && !done ? (
+                      <View style={styles.rowTrack}>
+                        <View style={[styles.rowFill, { width: `${percent}%` }]} />
                       </View>
                     ) : null}
                   </View>
-                )}
-              </View>
-              <Text style={[styles.posterTitle, anyLocked && styles.posterTitleLocked]} numberOfLines={2}>
-                {lessonItem.title}
-              </Text>
-              {locked ? (
-                <Text style={styles.lockedText}>{t.locked}</Text>
-              ) : examLocked ? (
-                <Text style={styles.lockedText}>{t.lockedByExamBadge}</Text>
-              ) : codeLocked ? (
-                <Text style={styles.codeLockedText}>{t.requiresCode}</Text>
-              ) : null}
-            </Pressable>
+                </View>
+              </Pressable>
+            </View>
           );
         }}
         ListEmptyComponent={<Text style={styles.empty}>{t.empty}</Text>}
@@ -396,7 +392,51 @@ export default function ChapterLecturesScreen() {
   );
 }
 
+const NODE = 34;
+
 const styles = StyleSheet.create({
+  timelineRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.md },
+  rail: { width: NODE, alignItems: 'center' },
+  railLine: { flex: 1, width: 2, backgroundColor: colors.border, minHeight: 10 },
+  railLineHidden: { backgroundColor: 'transparent' },
+  node: {
+    width: NODE,
+    height: NODE,
+    borderRadius: NODE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  nodeDone: { backgroundColor: colors.success, borderColor: colors.success },
+  nodeLocked: { backgroundColor: colors.surfaceAlt, borderColor: colors.surfaceAlt },
+  nodeNext: { borderColor: colors.primary, backgroundColor: `${colors.primary}22` },
+  nodeExam: { backgroundColor: colors.accent, borderColor: colors.accent },
+  nodeText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14 },
+  nodeTextNext: { color: colors.primary },
+  rowCard: {
+    flex: 1,
+    marginVertical: spacing.xs + 2,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  rowCardNext: { borderColor: colors.primary },
+  rowCardLocked: { opacity: 0.7 },
+  rowCardPressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  examCard: { backgroundColor: `${colors.accent}14`, borderColor: `${colors.accent}66` },
+  examLabel: { color: colors.accent, fontFamily: fonts.bold, fontSize: 12, marginBottom: 2 },
+  rowInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  rowThumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
+  rowKicker: { color: colors.textFaint, fontFamily: fonts.medium, fontSize: 12 },
+  rowTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 15, marginTop: 2 },
+  rowTitleLocked: { color: colors.textMuted },
+  rowStatus: { fontFamily: fonts.semiBold, fontSize: 12.5, marginTop: 4 },
+  rowTrack: { height: 4, borderRadius: 2, backgroundColor: colors.surfaceAlt, marginTop: 6, overflow: 'hidden' },
+  rowFill: { height: '100%', borderRadius: 2, backgroundColor: colors.primary },
   container: { flex: 1, backgroundColor: colors.background, padding: spacing.xl },
   title: { fontSize: 22, fontWeight: '700', color: colors.text },
   description: { color: colors.textMuted, marginTop: spacing.sm },
@@ -418,102 +458,22 @@ const styles = StyleSheet.create({
   // way a chapter does, and the whole app feels like one consistent design
   // language instead of the "chapters get posters, lectures get plain rows"
   // split it had before. ----------------------------------------------------
-  posterCard: {
-    flex: 1,
-    padding: spacing.sm,
-    marginBottom: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    ...cardShadow,
-  },
-  posterCardPressed: { opacity: 0.85 },
-  posterCoverWrap: {
-    width: '100%',
-    // 16:9 — exactly the aspect ratio the admin's lecture-cover crop tool
-    // enforces at upload time (app/admin/course/[id]/index.tsx's
-    // ImageCropModal, aspectRatio={16/9}). A fixed px height here was only
-    // ever an approximation of that ratio at one particular card width, so
-    // at any other width (this card is full-width when it's the only item
-    // in the timeline vs. half-width otherwise — see `isWide` above)
-    // 'contain' below showed visible letterbox bars even though the source
-    // image was already the "right" shape. Driving the box's height off its
-    // own measured width instead keeps it pixel-exact to 16:9 at every
-    // width, so a properly-cropped cover fills the box completely with no
-    // bars, while 'contain' still guarantees nothing is ever cropped off if
-    // an older/odd-ratio image slips through.
-    aspectRatio: 16 / 9,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
-    marginBottom: spacing.xs,
-    backgroundColor: colors.surfaceAlt,
-  },
   // No longer needed for sizing (aspectRatio above already scales correctly
   // at any card width) — kept as a harmless no-op so the `isWide &&
   // styles.posterCoverWrapWide` call sites don't need touching.
   posterCoverWrapWide: {},
-  posterCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   // Fallback tile for a lecture with no cover image yet.
-  photoPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
-  posterScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
-  posterIndexBadge: {
-    position: 'absolute',
-    left: spacing.xs,
-    bottom: spacing.xs,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  posterIndexBadgeText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
-  posterStatusRow: { position: 'absolute', right: spacing.xs, top: spacing.xs, flexDirection: 'row', gap: 4 },
-  posterStatusBadge: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  statusBadgeVideo: { backgroundColor: `${colors.primary}CC`, borderWidth: 1, borderColor: `${colors.primary}` },
-  statusBadgeDone: { backgroundColor: colors.success },
-  statusBadgeProgress: { backgroundColor: `${colors.accent}CC`, borderWidth: 1, borderColor: colors.accent },
-  statusIcon: { fontSize: 11 },
-  statusIconDone: { color: colors.onPrimary, fontWeight: '800', fontSize: 12 },
-  statusPercentText: { color: colors.onPrimary, fontWeight: '700', fontSize: 8.5 },
   // Dark tint + a single icon over the whole cover, replacing the old
   // beside-the-title lock row — reads at a glance even in a small poster.
-  posterLockOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(18, 15, 42, 0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  posterLockIcon: { fontSize: 22 },
-  posterTitle: { fontSize: 13, fontWeight: '600', color: colors.text },
-  posterTitleLocked: { color: colors.textMuted },
-  posterSubText: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
-  lockedText: { color: colors.textFaint, fontSize: 11, fontWeight: '600', marginTop: 2 },
   // Distinct amber tone from the plain quiz-sequence lock above — "needs an
   // action from you" (redeem a code) reads differently from "wait until you
   // clear the previous quiz".
-  codeLockedText: { color: colors.accentDark, fontSize: 11, fontWeight: '700', marginTop: 2 },
 
   empty: { color: colors.textFaint, textAlign: 'center', marginTop: 40 },
 
   // --- Standalone exam poster — a dashed accent border + a big icon instead
   // of cover art (exams have no image of their own) keeps it visually
   // distinct from a lecture card while still sitting in the same grid. -----
-  examCoverWrap: { borderWidth: 1, borderStyle: 'dashed', borderColor: `${colors.accent}88` },
-  examIconFill: { alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.accent}14` },
-  examPosterIcon: { fontSize: 34 },
-  examPosterLabel: {
-    position: 'absolute',
-    left: spacing.xs,
-    top: spacing.xs,
-    backgroundColor: `${colors.accent}CC`,
-    borderRadius: radius.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  examPosterLabelText: { color: colors.onPrimary, fontSize: 9.5, fontWeight: '700', textTransform: 'uppercase' },
 
   // --- Redeem-a-code modal (RN's Alert.prompt is iOS-only, so this app —
   // Android-first — needs its own small dialog instead). ---------------
