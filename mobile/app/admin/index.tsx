@@ -4,12 +4,12 @@ import React, { useCallback, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { ApiError, deleteSubject, myManagedCourses, myManagedSubjects } from '@/lib/api';
+import { ApiError, deleteSubject, listPendingReviews, myManagedCourses, myManagedSubjects } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { cardShadow, colors, fonts, radius, spacing } from '@/constants/theme';
 import { icons } from '@/lib/icons';
 import { subjectIconSource } from '@/lib/subjectIcon';
-import type { ManagedCourse, Subject } from '@/lib/types';
+import type { ManagedCourse, PendingReviewGroup, Subject } from '@/lib/types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -61,8 +61,10 @@ export default function AdminHomeScreen() {
   // backend/app/models/teacher.py's user_id) rather than a whole subject.
   const [managedCourses, setManagedCourses] = useState<ManagedCourse[]>([]);
   const isAdmin = user?.role === 'admin';
+  const [pending, setPending] = useState<PendingReviewGroup[]>([]);
 
   const load = useCallback(() => {
+    listPendingReviews().then(setPending).catch(() => {});
     if (isAdmin) {
       myManagedSubjects().then(setSubjects).catch(() => {});
     } else {
@@ -96,6 +98,7 @@ export default function AdminHomeScreen() {
 
   return (
     <View style={styles.container}>
+      <PendingGrading groups={pending} onOpen={(examId) => router.push(`/admin/exam/${examId}/review`)} />
       {isAdmin ? (
         <>
           <Scalable style={styles.actionButton} onPress={() => router.push('/admin/create-subject')}>
@@ -251,7 +254,60 @@ export default function AdminHomeScreen() {
   );
 }
 
+/** Top-of-screen "waiting for you" card: essay answers that need grading,
+ * grouped by exam (most waiting first). Hidden when there's nothing to do,
+ * so it only takes space when there's real work. */
+function PendingGrading({ groups, onOpen }: { groups: PendingReviewGroup[]; onOpen: (examId: string) => void }) {
+  if (!groups.length) return null;
+  const total = groups.reduce((sum, g) => sum + g.pending, 0);
+  return (
+    <View style={styles.pendingCard}>
+      <View style={styles.pendingHeader}>
+        <Ionicons name="create-outline" size={20} color={colors.accent} />
+        <Text style={styles.pendingTitle}>مستني تصحيحك</Text>
+        <View style={styles.pendingCount}>
+          <Text style={styles.pendingCountText}>{total}</Text>
+        </View>
+      </View>
+      {groups.slice(0, 4).map((g) => (
+        <Pressable
+          key={g.exam_id}
+          style={({ pressed }) => [styles.pendingRow, pressed && { opacity: 0.8 }]}
+          onPress={() => onOpen(g.exam_id)}
+          accessibilityRole="button"
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.pendingExam} numberOfLines={1}>
+              {g.exam_title}
+            </Text>
+            <Text style={styles.pendingCourse} numberOfLines={1}>
+              {g.course_title} · {g.pending === 1 ? 'إجابة واحدة' : `${g.pending} إجابات`}
+            </Text>
+          </View>
+          <Text style={styles.pendingCta}>صحّح ‹</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  pendingCard: {
+    backgroundColor: `${colors.accent}14`,
+    borderColor: `${colors.accent}66`,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  pendingHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
+  pendingTitle: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
+  pendingCount: { backgroundColor: colors.accent, borderRadius: radius.pill, minWidth: 26, paddingHorizontal: 8, paddingVertical: 2, alignItems: 'center' },
+  pendingCountText: { color: colors.onPrimary, fontFamily: fonts.bold, fontSize: 13 },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: `${colors.accent}33`, minHeight: 48 },
+  pendingExam: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 14 },
+  pendingCourse: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
+  pendingCta: { color: colors.accent, fontFamily: fonts.bold, fontSize: 13 },
   container: { flex: 1, backgroundColor: colors.background, padding: spacing.xl },
   // Solid color, not a gradient — see the note on <Scalable> above for why.
   // Still reads as the screen's primary action: full width, bright primary

@@ -166,6 +166,8 @@ class ExamStatusOut(BaseModel):
     progress to resume (see ExamAttempt's one-in-progress-at-a-time rule
     in app/models/exam.py) rather than starting a fresh one."""
 
+    # The exam's own name, for the intro screen's heading.
+    title: str = ""
     passed: bool
     best_score_percent: float | None = None
     in_progress_attempt_id: uuid.UUID | None = None
@@ -232,6 +234,18 @@ class ExamAttemptsOut(BaseModel):
     question_count: int
     attempts: list[ExamAttemptRow] = []
 
+
+
+class PendingReviewGroup(BaseModel):
+    """One exam with essay answers waiting for the teacher — the teacher
+    home screen lists these so grading work is visible without opening
+    every chapter."""
+
+    exam_id: uuid.UUID
+    exam_title: str
+    course_id: uuid.UUID
+    course_title: str
+    pending: int
 
 
 class ReviewItem(BaseModel):

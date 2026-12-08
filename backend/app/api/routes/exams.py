@@ -27,7 +27,8 @@ from app.db.database import get_db
 from app.models.course import Course
 from app.models.exam import Exam, ExamAttempt
 from app.models.question import Question, QuestionAttempt
-from app.models.user import User
+from app.models.teacher import TeacherProfile
+from app.models.user import User, UserRole
 from app.services import activity, b2_storage
 from app.schemas.exam import (
     ExamAnswerResult,
@@ -51,6 +52,7 @@ from app.schemas.exam import (
     ReviewResult,
     AnswerPhotoUploadIn,
     AnswerPhotoUploadOut,
+    PendingReviewGroup,
 )
 
 router = APIRouter(prefix="/api/v1/exams", tags=["exams"])
@@ -384,6 +386,36 @@ def create_exam(
     return out
 
 
+@router.get("/reviews/pending", response_model=list[PendingReviewGroup])
+def list_pending_reviews(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_instructor_or_admin),
+) -> list[PendingReviewGroup]:
+    """Every exam with essay answers still waiting to be graded, most
+    waiting first. Admins see all of them; an instructor sees only exams in
+    chapters assigned to their linked teacher card (same rule as
+    ensure_can_manage_course). Declared before /{exam_id} so "reviews" is
+    never parsed as an exam id."""
+    pending = func.count(QuestionAttempt.id)
+    query = (
+        db.query(Exam.id, Exam.title, Course.id, Course.title, pending)
+        .select_from(QuestionAttempt)
+        .join(ExamAttempt, ExamAttempt.id == QuestionAttempt.exam_attempt_id)
+        .join(Exam, Exam.id == ExamAttempt.exam_id)
+        .join(Course, Course.id == Exam.course_id)
+        .filter(QuestionAttempt.needs_review.is_(True))
+    )
+    if current_user.role != UserRole.admin:
+        query = query.join(TeacherProfile, TeacherProfile.id == Course.teacher_id).filter(
+            TeacherProfile.user_id == current_user.id
+        )
+    rows = query.group_by(Exam.id, Exam.title, Course.id, Course.title).order_by(pending.desc(), Exam.title).all()
+    return [
+        PendingReviewGroup(exam_id=eid, exam_title=etitle, course_id=cid, course_title=ctitle, pending=n)
+        for eid, etitle, cid, ctitle, n in rows
+    ]
+
+
 @router.get("/{exam_id}", response_model=ExamOut)
 def get_exam(
     exam_id: uuid.UUID,
@@ -641,6 +673,7 @@ def get_exam_status(
     block, next_at, submitted = _start_block(db, exam, current_user.id)
     used = len(submitted)
     return ExamStatusOut(
+        title=exam.title,
         passed=best is not None,
         best_score_percent=best.score_percent if best else None,
         in_progress_attempt_id=in_progress.id if in_progress else None,

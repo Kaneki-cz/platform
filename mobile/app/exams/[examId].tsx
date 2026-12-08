@@ -845,7 +845,8 @@ function IntroView({
         <View style={styles.introIcon}>
           <Ionicons name="document-text-outline" size={26} color={colors.primary} />
         </View>
-        <Text style={styles.introTitle}>{t.intro}</Text>
+        {status.title ? <Text style={styles.introKicker}>{t.intro}</Text> : null}
+        <Text style={styles.introTitle}>{status.title || t.intro}</Text>
         {status.passed ? <Text style={styles.introPassed}>{t.alreadyPassed(status.best_score_percent ?? 0)}</Text> : null}
 
         <View style={styles.rules}>
@@ -984,7 +985,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  introTitle: { fontSize: 22, color: colors.text, marginBottom: spacing.sm, fontFamily: fonts.bold },
+  introKicker: { fontSize: 13, color: colors.accent, fontFamily: fonts.semiBold, marginBottom: 2 },
+  introTitle: { fontSize: 22, color: colors.text, marginBottom: spacing.sm, fontFamily: fonts.bold, textAlign: 'center' },
   introPassed: { color: colors.success, marginBottom: spacing.sm, textAlign: 'center', fontFamily: fonts.semiBold },
   rules: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.sm },
   rule: {

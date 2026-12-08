@@ -212,3 +212,36 @@ def test_analytics_treats_pending_essays_as_waiting_not_wrong(client, db, make_u
     client.post(f"{BASE}/answers/{qa}/review", headers=ha, json={"points_awarded": 1})
     e = next(q for q in client.get(f"{BASE}/{exam.id}/analytics", headers=ha).json()["questions"] if q["question_type"] == "essay")
     assert (e["pending_count"], e["graded_count"], e["average_points"], e["correct_rate"]) == (0, 1, 1.0, 0.5)
+
+
+def test_status_includes_exam_title(client, make_user, auth, course, make_exam):
+    exam = make_exam(course, n_questions=1)
+    r = client.get(f"{BASE}/{exam.id}/status", headers=auth(make_user()))
+    assert r.status_code == 200 and r.json()["title"] == exam.title
+
+
+def test_pending_reviews_list_is_scoped_to_the_teacher(client, db, make_user, auth, course, make_exam):
+    from app.models.teacher import TeacherProfile
+
+    exam = make_exam(course, n_questions=0)
+    essay = _add_essay(db, exam)
+    for _ in range(2):
+        h = auth(make_user())
+        s, _ = _start(client, h, exam)
+        _submit(client, h, s, {str(essay.id): "answer"})
+
+    admin_rows = client.get(f"{BASE}/reviews/pending", headers=auth(make_user("admin"))).json()
+    assert [(r["exam_id"], r["pending"], r["course_title"]) for r in admin_rows] == [(str(exam.id), 2, course.title)]
+
+    # An instructor only sees chapters assigned to their linked teacher card.
+    instructor = make_user("instructor")
+    assert client.get(f"{BASE}/reviews/pending", headers=auth(instructor)).json() == []
+    card = TeacherProfile(subject_id=course.subject_id, name="T", user_id=instructor.id)
+    db.add(card)
+    db.flush()
+    course.teacher_id = card.id
+    db.commit()
+    assert [r["pending"] for r in client.get(f"{BASE}/reviews/pending", headers=auth(instructor)).json()] == [2]
+
+    # Students can't see it.
+    assert client.get(f"{BASE}/reviews/pending", headers=auth(make_user())).status_code == 403

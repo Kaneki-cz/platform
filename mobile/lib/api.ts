@@ -20,6 +20,7 @@ import type {
   ExamAttemptRow,
   ExamAnalytics,
   ReviewItem,
+  PendingReviewGroup,
   ReviewResult,
   ExamAttemptsData,
   ExamCreateInput,
@@ -860,6 +861,12 @@ export async function uploadExamAnswerPhoto(
  * final score after the teacher graded your essay answers. */
 export function getAttemptResult(attemptId: string) {
   return request<ExamSubmitResult>(`/api/v1/exams/attempts/${attemptId}/result`);
+}
+
+/** Instructor/admin. Every exam with essay answers waiting to be graded,
+ * most waiting first — scoped to the teacher's own chapters. */
+export function listPendingReviews() {
+  return request<PendingReviewGroup[]>('/api/v1/exams/reviews/pending');
 }
 
 /** Instructor/admin. Essay answers to grade (pending, oldest first) or

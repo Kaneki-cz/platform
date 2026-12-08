@@ -687,6 +687,7 @@ export interface ExamUpdateInput {
 
 // What a student sees before deciding to start/resume an exam.
 export interface ExamStatus {
+  title?: string;
   passed: boolean;
   best_score_percent: number | null;
   // Set when a previous sitting was started but never submitted — the app
@@ -840,6 +841,15 @@ export interface ProgressSummary {
 }
 
 // Essay answers for the teacher to grade (GET /api/v1/exams/{id}/reviews).
+// One exam with essay answers waiting for the teacher (GET /exams/reviews/pending).
+export interface PendingReviewGroup {
+  exam_id: string;
+  exam_title: string;
+  course_id: string;
+  course_title: string;
+  pending: number;
+}
+
 export interface ReviewItem {
   question_attempt_id: string;
   attempt_id: string;
