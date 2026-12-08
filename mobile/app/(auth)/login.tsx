@@ -49,6 +49,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const passwordRef = useRef<TextInput>(null);
 
   // Deliberately not a visible link (unlike a typical dev/testing screen) —
   // this build ships to students, and letting anyone casually notice and
@@ -112,14 +113,26 @@ export default function LoginScreen() {
         placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         keyboardType="email-address"
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
         value={email}
         onChangeText={setEmail}
       />
       <TextInput
         style={styles.input}
+        ref={passwordRef}
         placeholder={t.password}
         placeholderTextColor={colors.textFaint}
         secureTextEntry
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={() => {
+          if (!submitting) onSubmit();
+        }}
         value={password}
         onChangeText={setPassword}
       />

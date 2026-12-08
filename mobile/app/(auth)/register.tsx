@@ -1,5 +1,5 @@
 import { Link, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ApiError } from '@/lib/api';
@@ -36,6 +36,8 @@ export default function RegisterScreen() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,6 +67,10 @@ export default function RegisterScreen() {
         style={styles.input}
         placeholder={t.fullName}
         placeholderTextColor={colors.textFaint}
+        autoComplete="name"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => emailRef.current?.focus()}
         value={fullName}
         onChangeText={setFullName}
       />
@@ -74,14 +80,25 @@ export default function RegisterScreen() {
         placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         keyboardType="email-address"
+        autoComplete="email"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        ref={emailRef}
         value={email}
         onChangeText={setEmail}
       />
       <TextInput
         style={styles.input}
+        ref={passwordRef}
         placeholder={t.password}
         placeholderTextColor={colors.textFaint}
         secureTextEntry
+        autoComplete="new-password"
+        returnKeyType="go"
+        onSubmitEditing={() => {
+          if (!submitting) onSubmit();
+        }}
         value={password}
         onChangeText={setPassword}
       />

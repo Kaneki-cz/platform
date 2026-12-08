@@ -63,6 +63,10 @@ export default function TabsLayout() {
         name="courses"
         options={{
           title: t.courses,
+          // The nested courses Stack draws its own header (with a back
+          // button on deeper screens); the tab's header on top of it was
+          // a second, duplicate title bar.
+          headerShown: false,
           tabBarIcon: ({ focused }) => <TabIcon source={ICONS.courses} focused={focused} />,
         }}
         listeners={({ navigation }) => ({
