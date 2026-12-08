@@ -11,8 +11,16 @@ from app.core.limiter import limiter
 from app.core.security import create_access_token, generate_verification_code, hash_password, verify_password
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.auth import ResendVerificationRequest, Token, UserCreate, UserOut, VerifyEmailRequest
-from app.services.email_service import send_verification_email
+from app.schemas.auth import (
+    ForgotPasswordRequest,
+    ResendVerificationRequest,
+    ResetPasswordRequest,
+    Token,
+    UserCreate,
+    UserOut,
+    VerifyEmailRequest,
+)
+from app.services.email_service import send_password_reset_email, send_verification_email
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
@@ -138,6 +146,70 @@ def resend_verification(request: Request, payload: ResendVerificationRequest, db
         raise HTTPException(status_code=500, detail="Could not send the email — try again shortly")
 
     return {"message": "If this email is registered and unverified, a new code has been sent"}
+
+
+RESET_SENT_MESSAGE = "If this email is registered, a reset code has been sent"
+
+
+@router.post("/forgot-password", status_code=status.HTTP_200_OK)
+@limiter.limit("5/minute")
+def forgot_password(request: Request, payload: ForgotPasswordRequest, db: Session = Depends(get_db)) -> dict:
+    """Emails a 6-digit code for setting a new password. Reuses the same
+    short-lived code columns as sign-up verification (one pending code per
+    account; a new request replaces the old one). Always answers the same
+    way so the endpoint can't be used to find out which emails exist."""
+    user = db.query(User).filter(User.email == payload.email).first()
+    if not user:
+        return {"message": RESET_SENT_MESSAGE}
+
+    if user.verification_code_sent_at:
+        elapsed = (datetime.now(timezone.utc) - user.verification_code_sent_at).total_seconds()
+        wait = settings.VERIFICATION_RESEND_COOLDOWN_SECONDS - elapsed
+        if wait > 0:
+            raise HTTPException(status_code=429, detail=f"Please wait {int(wait) + 1}s before requesting another code")
+
+    code = _issue_new_code(user)
+    db.commit()
+    try:
+        send_password_reset_email(user.email, code, user.full_name)
+    except Exception:
+        # Same answer either way (see docstring); the app also offers "ask
+        # your teacher" for when the email never arrives.
+        logger.exception("Failed to send password reset email to %s", user.email)
+    return {"message": RESET_SENT_MESSAGE}
+
+
+@router.post("/reset-password", response_model=Token)
+@limiter.limit("5/minute")
+def reset_password(request: Request, payload: ResetPasswordRequest, db: Session = Depends(get_db)) -> Token:
+    """Checks the emailed code and sets the new password, then signs the
+    student in. Same expiry and wrong-attempt limit as /verify-email."""
+    user = db.query(User).filter(User.email == payload.email).first()
+    if not user or not user.verification_code or not user.verification_code_expires_at:
+        raise HTTPException(status_code=400, detail="Incorrect code")
+
+    if datetime.now(timezone.utc) > user.verification_code_expires_at:
+        raise HTTPException(status_code=400, detail="Code expired — request a new one")
+
+    if user.verification_attempts >= settings.VERIFICATION_MAX_ATTEMPTS:
+        raise HTTPException(status_code=400, detail="Too many wrong attempts — request a new code")
+
+    if payload.code.strip() != user.verification_code:
+        user.verification_attempts += 1
+        db.commit()
+        remaining = settings.VERIFICATION_MAX_ATTEMPTS - user.verification_attempts
+        raise HTTPException(status_code=400, detail=f"Incorrect code — {remaining} attempt(s) left")
+
+    user.hashed_password = hash_password(payload.new_password)
+    # Receiving the code proves the student owns this inbox.
+    user.is_verified = True
+    user.verification_code = None
+    user.verification_code_expires_at = None
+    user.verification_code_sent_at = None
+    user.verification_attempts = 0
+    db.commit()
+
+    return Token(access_token=create_access_token(subject=str(user.id)))
 
 
 @router.post("/login", response_model=Token)

@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ApiError, grantAiBonusQuestions, listAllUsers, setUserAiLimit } from '@/lib/api';
+import { ApiError, adminSetUserPassword, grantAiBonusQuestions, listAllUsers, setUserAiLimit } from '@/lib/api';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { User } from '@/lib/types';
 
@@ -27,6 +27,10 @@ export default function AiLimitsScreen() {
   const [editValue, setEditValue] = useState('');
   const [bonusEditingId, setBonusEditingId] = useState<string | null>(null);
   const [bonusValue, setBonusValue] = useState('');
+  const [passwordEditingId, setPasswordEditingId] = useState<string | null>(null);
+  const [passwordValue, setPasswordValue] = useState('');
+  // Which row just had its password changed, so the admin sees it worked.
+  const [passwordDoneId, setPasswordDoneId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,6 +118,38 @@ export default function AiLimitsScreen() {
     }
   };
 
+  const startPassword = (user: User) => {
+    setError(null);
+    setEditingId(null);
+    setBonusEditingId(null);
+    setPasswordDoneId(null);
+    setPasswordEditingId(user.id);
+    setPasswordValue('');
+  };
+
+  const cancelPassword = () => {
+    setPasswordEditingId(null);
+    setPasswordValue('');
+    setError(null);
+  };
+
+  const savePassword = async (userId: string) => {
+    if (passwordValue.length < 6) {
+      setError('كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await adminSetUserPassword(userId, passwordValue);
+      cancelPassword();
+      setPasswordDoneId(userId);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'حصلت مشكلة.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const filtered = users.filter((u) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -139,6 +175,7 @@ export default function AiLimitsScreen() {
           const isAdmin = item.role === 'admin';
           const isEditing = editingId === item.id;
           const isEditingBonus = bonusEditingId === item.id;
+          const isEditingPassword = passwordEditingId === item.id;
           const isCustom = item.ai_daily_limit_override !== null;
           const hasBonusToday = item.ai_bonus_questions_today > 0;
 
@@ -226,6 +263,36 @@ export default function AiLimitsScreen() {
                   )}
                 </>
               )}
+
+              {isEditingPassword ? (
+                <View style={styles.editRow}>
+                  <TextInput
+                    style={[styles.editInput, styles.passwordInput]}
+                    placeholder="كلمة المرور الجديدة"
+                    placeholderTextColor={colors.textFaint}
+                    value={passwordValue}
+                    onChangeText={setPasswordValue}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoFocus
+                  />
+                  <Pressable style={styles.saveButton} onPress={() => savePassword(item.id)} disabled={saving}>
+                    {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.saveButtonText}>حفظ</Text>}
+                  </Pressable>
+                  <Pressable onPress={cancelPassword} disabled={saving}>
+                    <Text style={styles.cancelText}>إلغاء</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={styles.actionRow}>
+                  <Pressable onPress={() => startPassword(item)}>
+                    <Text style={styles.passwordText}>غيّر كلمة المرور</Text>
+                  </Pressable>
+                  {passwordDoneId === item.id ? (
+                    <Text style={styles.passwordDone}>اتغيرت — قول لصاحب الحساب كلمة المرور الجديدة.</Text>
+                  ) : null}
+                </View>
+              )}
             </View>
           );
         }}
@@ -293,6 +360,9 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: 'row', gap: 16, marginTop: spacing.sm, flexWrap: 'wrap' },
   editText: { color: colors.primary, fontWeight: '600', fontSize: 13 },
   bonusText: { color: colors.accent, fontWeight: '600', fontSize: 13 },
+  passwordText: { color: colors.textMuted, fontWeight: '600', fontSize: 13 },
+  passwordDone: { color: colors.success, fontSize: 12.5, flexShrink: 1 },
+  passwordInput: { flex: 1 },
   editRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: spacing.sm, flexWrap: 'wrap' },
   editInput: {
     borderWidth: 1,

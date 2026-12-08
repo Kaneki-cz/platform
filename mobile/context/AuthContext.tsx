@@ -19,6 +19,8 @@ interface AuthContextValue {
   register: (email: string, password: string, fullName?: string) => Promise<boolean>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
+  /** Sets a new password with the emailed reset code, then logs in. */
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -92,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       resendVerification: async (email) => {
         await api.resendVerification(email);
       },
+      resetPassword: async (email, code, newPassword) => setUser(await api.resetPassword(email, code, newPassword)),
       logout: async () => {
         await api.logout();
         setUser(null);

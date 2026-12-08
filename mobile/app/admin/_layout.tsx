@@ -17,7 +17,7 @@ export default function AdminLayout() {
       <Stack.Screen name="create-course" options={{ title: 'فصل جديد', presentation: 'modal' }} />
       <Stack.Screen name="dashboard" options={{ title: 'لوحة المتابعة' }} />
       <Stack.Screen name="instructors" options={{ title: 'المدرسين' }} />
-      <Stack.Screen name="users" options={{ title: 'AI Question Limits' }} />
+      <Stack.Screen name="users" options={{ title: 'الحسابات' }} />
       <Stack.Screen name="video-views" options={{ title: 'حدود مشاهدة الفيديو' }} />
       <Stack.Screen name="subject/[id]" options={{ title: 'الفصول' }} />
       <Stack.Screen name="course/[id]/index" options={{ title: 'المحاضرات' }} />

@@ -23,6 +23,39 @@ class ResendVerificationRequest(BaseModel):
     email: EmailStr
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+def _check_new_password(v: str) -> str:
+    if len(v) < 6:
+        raise ValueError("Password must be at least 6 characters")
+    return v
+
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    code: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def _password_ok(cls, v: str) -> str:
+        return _check_new_password(v)
+
+
+class AdminPasswordReset(BaseModel):
+    """Admin sets a new password for an account (a student who lost access
+    and can't receive the reset email)."""
+
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def _password_ok(cls, v: str) -> str:
+        return _check_new_password(v)
+
+
 class UserOut(BaseModel):
     id: uuid.UUID
     email: EmailStr

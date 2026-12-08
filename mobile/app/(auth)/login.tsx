@@ -30,6 +30,7 @@ const STRINGS = {
     password: 'كلمة المرور',
     logIn: 'تسجيل الدخول',
     noAccount: 'معندكش حساب؟ اعمل واحد',
+    forgot: 'نسيت كلمة المرور؟',
     genericError: 'حصلت مشكلة. حاول تاني.',
   },
   en: {
@@ -37,6 +38,7 @@ const STRINGS = {
     password: 'Password',
     logIn: 'Log In',
     noAccount: "Don't have an account? Sign up",
+    forgot: 'Forgot password?',
     genericError: 'Something went wrong. Please try again.',
   },
 };
@@ -137,6 +139,15 @@ export default function LoginScreen() {
         onChangeText={setPassword}
       />
 
+      <Pressable
+        onPress={() => router.push({ pathname: '/(auth)/forgot-password', params: { email: email.trim() } })}
+        hitSlop={8}
+        accessibilityRole="link"
+        style={styles.forgotWrap}
+      >
+        <Text style={styles.forgot}>{t.forgot}</Text>
+      </Pressable>
+
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Pressable onPress={onSubmit} disabled={submitting}>
@@ -225,4 +236,6 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.onPrimary, fontWeight: '600', fontSize: 16 },
   error: { color: colors.danger, marginBottom: spacing.sm, textAlign: 'center' },
   link: { marginTop: 20, textAlign: 'center', color: colors.primary },
+  forgotWrap: { alignSelf: 'flex-end', marginTop: -spacing.xs, marginBottom: spacing.md, paddingHorizontal: spacing.sm },
+  forgot: { color: colors.primary, fontSize: 13.5 },
 });

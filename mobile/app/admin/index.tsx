@@ -111,8 +111,8 @@ export default function AdminHomeScreen() {
               <Ionicons name="options-outline" size={22} color={colors.accent} />
             </View>
             <View style={styles.utilityTextWrap}>
-              <Text style={styles.utilityTitle}>حدود أسئلة المساعد</Text>
-              <Text style={styles.utilitySubtitle}>حدد الحدود اليومية والأسئلة الإضافية</Text>
+              <Text style={styles.utilityTitle}>الحسابات</Text>
+              <Text style={styles.utilitySubtitle}>حدود أسئلة المساعد وتغيير كلمة المرور</Text>
             </View>
             <Text style={styles.utilityArrow}>›</Text>
           </Scalable>

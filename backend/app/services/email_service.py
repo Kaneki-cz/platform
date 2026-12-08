@@ -37,7 +37,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
-def _build_message(to_email: str, code: str, full_name: str | None, from_email: str) -> MIMEText:
+def _verification_text(code: str, full_name: str | None) -> tuple[str, str]:
     greeting = f"أهلًا {full_name}،" if full_name else "أهلًا،"
     body = (
         f"{greeting}\n\n"
@@ -47,14 +47,30 @@ def _build_message(to_email: str, code: str, full_name: str | None, from_email: 
         f"لو انتهت صلاحيته تقدر تطلب كود جديد من نفس شاشة التسجيل.\n\n"
         f"لو انت مش اللي طلب التسجيل ده، تقدر تتجاهل الإيميل ده."
     )
+    return "كود تفعيل حسابك — منصة الفيزياء", body
+
+
+def _reset_text(code: str, full_name: str | None) -> tuple[str, str]:
+    greeting = f"أهلًا {full_name}،" if full_name else "أهلًا،"
+    body = (
+        f"{greeting}\n\n"
+        f"طلبت تغيير كلمة المرور بتاعة حسابك في منصة الفيزياء. الكود هو:\n\n"
+        f"    {code}\n\n"
+        f"الكود صالح لمدة {settings.VERIFICATION_CODE_EXPIRE_MINUTES} دقايق.\n\n"
+        f"لو انت مش اللي طلب كده، تجاهل الإيميل ده — كلمة المرور بتاعتك مش هتتغير."
+    )
+    return "كود تغيير كلمة المرور — منصة الفيزياء", body
+
+
+def _make_message(to_email: str, subject: str, body: str, from_email: str) -> MIMEText:
     msg = MIMEText(body, "plain", "utf-8")
-    msg["Subject"] = "كود تفعيل حسابك — منصة الفيزياء"
+    msg["Subject"] = subject
     msg["From"] = f"{settings.SMTP_FROM_NAME} <{from_email}>"
     msg["To"] = to_email
     return msg
 
 
-def _send_via_gmail_api(to_email: str, code: str, full_name: str | None) -> None:
+def _send_via_gmail_api(to_email: str, subject: str, body: str) -> None:
     # Imported here, not at module level, so a deployment that only uses
     # plain SMTP (GMAIL_OAUTH_REFRESH_TOKEN left empty) never needs these
     # packages installed at all.
@@ -63,7 +79,7 @@ def _send_via_gmail_api(to_email: str, code: str, full_name: str | None) -> None
     from googleapiclient.discovery import build
 
     from_email = settings.SMTP_FROM_EMAIL or "me"
-    msg = _build_message(to_email, code, full_name, from_email)
+    msg = _make_message(to_email, subject, body, from_email)
 
     creds = Credentials(
         token=None,
@@ -80,9 +96,9 @@ def _send_via_gmail_api(to_email: str, code: str, full_name: str | None) -> None
     service.users().messages().send(userId="me", body={"raw": raw}).execute()
 
 
-def _send_via_smtp(to_email: str, code: str, full_name: str | None) -> None:
+def _send_via_smtp(to_email: str, subject: str, body: str) -> None:
     from_email = settings.SMTP_FROM_EMAIL or settings.SMTP_USERNAME
-    msg = _build_message(to_email, code, full_name, from_email)
+    msg = _make_message(to_email, subject, body, from_email)
 
     with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
         server.starttls()
@@ -90,15 +106,15 @@ def _send_via_smtp(to_email: str, code: str, full_name: str | None) -> None:
         server.sendmail(from_email, [to_email], msg.as_string())
 
 
-def send_verification_email(to_email: str, code: str, full_name: str | None = None) -> None:
+def _send(to_email: str, subject: str, body: str, code: str) -> None:
     if settings.GMAIL_OAUTH_REFRESH_TOKEN:
-        _send_via_gmail_api(to_email, code, full_name)
+        _send_via_gmail_api(to_email, subject, body)
         return
 
     if not settings.SMTP_USERNAME:
         logger.warning(
             "No email method configured (GMAIL_OAUTH_REFRESH_TOKEN and SMTP_USERNAME both "
-            "empty) — verification code for %s is: %s — this ONLY prints to the console; "
+            "empty) — code for %s is: %s — this ONLY prints to the console; "
             "real students will never see it. Set GMAIL_OAUTH_* (preferred, see "
             "get_gmail_refresh_token.py) or SMTP_* in .env before shipping to production.",
             to_email,
@@ -106,4 +122,14 @@ def send_verification_email(to_email: str, code: str, full_name: str | None = No
         )
         return
 
-    _send_via_smtp(to_email, code, full_name)
+    _send_via_smtp(to_email, subject, body)
+
+
+def send_verification_email(to_email: str, code: str, full_name: str | None = None) -> None:
+    subject, body = _verification_text(code, full_name)
+    _send(to_email, subject, body, code)
+
+
+def send_password_reset_email(to_email: str, code: str, full_name: str | None = None) -> None:
+    subject, body = _reset_text(code, full_name)
+    _send(to_email, subject, body, code)

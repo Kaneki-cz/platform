@@ -10,7 +10,8 @@ from app.models.course import Course
 from app.models.lesson import Lesson
 from app.models.progress import LessonProgress
 from app.models.user import User, UserRole
-from app.schemas.auth import AiBonusGrant, AiLimitUpdate, RoleUpdate, UserOut
+from app.core.security import hash_password
+from app.schemas.auth import AdminPasswordReset, AiBonusGrant, AiLimitUpdate, RoleUpdate, UserOut
 from app.schemas.progress import BonusViewsGrant, LessonViewOut
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
@@ -41,6 +42,26 @@ def set_user_role(
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.put("/users/{user_id}/password", status_code=204)
+def set_user_password(
+    user_id: uuid.UUID,
+    payload: AdminPasswordReset,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin),
+) -> None:
+    """Admin sets a new password for a student who lost access and can't
+    get the reset email. Any pending reset/verification code is cleared."""
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.hashed_password = hash_password(payload.new_password)
+    user.verification_code = None
+    user.verification_code_expires_at = None
+    user.verification_code_sent_at = None
+    user.verification_attempts = 0
+    db.commit()
 
 
 @router.put("/users/{user_id}/ai-limit", response_model=UserOut)

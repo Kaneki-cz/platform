@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import type { Course, ProgressEntry, ProgressSummary } from '@/lib/types';
+import { FORWARD_CHEVRON } from '@/lib/rtl';
 
 const STRINGS = {
   ar: {
@@ -23,6 +24,12 @@ const STRINGS = {
     chapters: 'فصول متاحة',
     continueLearning: 'كمّل التعلم',
     empty: 'مفيش كورسات لسه — تابعنا قريب.',
+    emptyTitle: 'يلا نبدأ',
+    emptyBody: 'اختار المادة والمدرس وصفّك من صفحة الكورسات. أول ما تبدأ أول محاضرة، فصولك وتقدّمك هيظهروا هنا.',
+    emptyStep1: 'افتح الكورسات واختار المادة',
+    emptyStep2: 'اختار المدرس والصف الدراسي',
+    emptyStep3: 'ابدأ أول محاضرة',
+    emptyButton: 'تصفّح الكورسات',
     streakActive: (n: number) => `${n} يوم ورا بعض`,
     streakKeep: (n: number) => `ذاكر النهارده عشان تحافظ على ${n} يوم`,
     streakStart: 'ابدأ سلسلة أيام مذاكرة النهارده',
@@ -37,6 +44,12 @@ const STRINGS = {
     chapters: 'Chapters',
     continueLearning: 'Continue learning',
     empty: 'No courses yet — check back soon.',
+    emptyTitle: "Let's get started",
+    emptyBody: 'Pick your subject, teacher and grade from Courses. Once you start your first lecture, your chapters and progress show up here.',
+    emptyStep1: 'Open Courses and pick a subject',
+    emptyStep2: 'Choose your teacher and grade',
+    emptyStep3: 'Start your first lecture',
+    emptyButton: 'Browse courses',
     streakActive: (n: number) => `${n}-day streak`,
     streakKeep: (n: number) => `Study today to keep your ${n}-day streak`,
     streakStart: 'Start a study streak today',
@@ -92,6 +105,10 @@ export default function HomeScreen() {
   const doneCount = progress.filter((p) => p.completion_percent >= DONE_THRESHOLD).length;
   const inProgressCount = progress.filter((p) => p.completion_percent > 0 && p.completion_percent < DONE_THRESHOLD).length;
 
+  // No chapters at all yet (usually: not enrolled with a teacher) — a 0%
+  // ring and three zeros said nothing; show what to do instead.
+  const isEmpty = courses !== null && courses.length === 0;
+
   const header = (
     <View>
       <Animated.View entering={FadeInDown.duration(450)}>
@@ -100,6 +117,8 @@ export default function HomeScreen() {
         {summary ? <StreakChip t={t} days={summary.streak_days} activeToday={summary.active_today} /> : null}
       </Animated.View>
 
+      {isEmpty ? null : (
+      <>
       <Animated.View entering={FadeInDown.delay(80).springify().damping(16)} style={styles.hero}>
         <LinearGradient
           colors={[`${gradientBrand[0]}22`, `${gradientBrand[1]}10`, 'transparent']}
@@ -120,6 +139,8 @@ export default function HomeScreen() {
       <Animated.Text entering={FadeIn.delay(200)} style={styles.sectionTitle}>
         {t.continueLearning}
       </Animated.Text>
+      </>
+      )}
     </View>
   );
 
@@ -188,11 +209,32 @@ export default function HomeScreen() {
                   <CourseBar t={t} progress={courseProgress.get(item.id)!} />
                 ) : null}
               </View>
-              <Text style={styles.chevron}>›</Text>
+              <Ionicons name={FORWARD_CHEVRON} size={20} color={colors.primary} />
             </PressableScale>
           </Animated.View>
         )}
-        ListEmptyComponent={<Text style={styles.empty}>{t.empty}</Text>}
+        ListEmptyComponent={
+          <Animated.View entering={FadeInDown.delay(100)} style={styles.emptyCard}>
+            <View style={styles.emptyIcon}>
+              <Ionicons name="rocket-outline" size={28} color={colors.primary} />
+            </View>
+            <Text style={styles.emptyTitle}>{t.emptyTitle}</Text>
+            <Text style={styles.emptyBody}>{t.emptyBody}</Text>
+            {[t.emptyStep1, t.emptyStep2, t.emptyStep3].map((step, i) => (
+              <View key={step} style={styles.emptyStep}>
+                <View style={styles.emptyStepNum}>
+                  <Text style={styles.emptyStepNumText}>{i + 1}</Text>
+                </View>
+                <Text style={styles.emptyStepText}>{step}</Text>
+              </View>
+            ))}
+            <PressableScale style={styles.emptyButtonWrap} onPress={() => router.push('/courses')}>
+              <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.emptyButton}>
+                <Text style={styles.emptyButtonText}>{t.emptyButton}</Text>
+              </LinearGradient>
+            </PressableScale>
+          </Animated.View>
+        }
       />
     </View>
   );
@@ -330,5 +372,31 @@ const styles = StyleSheet.create({
   },
   courseMeta: { color: colors.accent, fontSize: 11.5, fontFamily: fonts.semiBold },
   chevron: { fontSize: 22, fontFamily: fonts.bold, color: colors.primary },
-  empty: { color: colors.textFaint, textAlign: 'center', marginTop: 40, fontFamily: fonts.regular },
+  emptyCard: {
+    marginTop: spacing.lg,
+    padding: spacing.xl,
+    borderRadius: radius.lg + 4,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+  },
+  emptyIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: `${colors.primary}1F`,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  emptyTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 19, marginBottom: spacing.xs },
+  emptyBody: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 22, textAlign: 'center', marginBottom: spacing.lg },
+  emptyStep: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch', marginBottom: spacing.sm },
+  emptyStepNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  emptyStepNumText: { color: colors.primary, fontFamily: fonts.bold, fontSize: 13 },
+  emptyStepText: { flex: 1, color: colors.text, fontFamily: fonts.medium, fontSize: 14 },
+  emptyButtonWrap: { alignSelf: 'stretch', marginTop: spacing.md },
+  emptyButton: { borderRadius: radius.pill, paddingVertical: 14, alignItems: 'center' },
+  emptyButtonText: { color: colors.onPrimary, fontFamily: fonts.bold, fontSize: 15 },
 });

@@ -397,6 +397,28 @@ export function resendVerification(email: string) {
   });
 }
 
+/** Emails a 6-digit code for setting a new password. The server answers
+ * the same whether or not the email has an account. A 429 ApiError carries
+ * the remaining cooldown seconds in its message. */
+export function forgotPassword(email: string) {
+  return request<{ message: string }>('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+    auth: false,
+  });
+}
+
+/** Sets a new password using the emailed code and logs the student in. */
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<User> {
+  const { access_token } = await request<{ access_token: string }>('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, code, new_password: newPassword }),
+    auth: false,
+  });
+  await setToken(access_token);
+  return getCurrentUser();
+}
+
 export function getCurrentUser() {
   return request<User>('/api/v1/auth/me');
 }
@@ -690,6 +712,15 @@ export function setUserAiLimit(userId: string, dailyLimit: number | null) {
 /** Admin-only. Grants `extra` more questions for TODAY only — e.g. a
  * student ran out and asked for a few more — without touching their
  * permanent daily limit. Stacks with any bonus already granted today. */
+/** Admin sets a new password for an account (a student who forgot theirs
+ * and never got the reset email). */
+export function adminSetUserPassword(userId: string, newPassword: string) {
+  return request<void>(`/api/v1/admin/users/${userId}/password`, {
+    method: 'PUT',
+    body: JSON.stringify({ new_password: newPassword }),
+  });
+}
+
 export function grantAiBonusQuestions(userId: string, extra: number) {
   return request<User>(`/api/v1/admin/users/${userId}/ai-bonus`, {
     method: 'POST',
