@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -16,7 +16,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import { ApiError, getAttemptResult, getExamStatus, saveExamDraft, startExam, submitExam } from '@/lib/api';
 import type { ExamAnswerSubmit, ExamQuestionForStudent, ExamStartResult, ExamStatus, ExamSubmitResult } from '@/lib/types';
-import { FORWARD_CHEVRON } from '@/lib/rtl';
+import { BACK_CHEVRON, FORWARD_CHEVRON } from '@/lib/rtl';
 
 const STRINGS = {
   ar: {
@@ -70,6 +70,11 @@ const STRINGS = {
     correct: 'صح',
     incorrect: 'غلط',
     backButton: 'رجوع للفصل',
+    backA11y: 'رجوع',
+    leaveTitle: 'تخرج من الامتحان؟',
+    leaveMessage: 'إجاباتك محفوظة وتقدر تكمّل بعدين، بس الوقت هيفضل شغال.',
+    leaveStay: 'كمّل الامتحان',
+    leaveGo: 'اخرج',
     tryAgainButton: 'إعادة المحاولة',
     loadError: 'الامتحان مش موجود أو حصلت مشكلة في التحميل.',
     retry: 'جرّب تاني',
@@ -140,6 +145,11 @@ const STRINGS = {
     correct: 'Correct',
     incorrect: 'Incorrect',
     backButton: 'Back to chapter',
+    backA11y: 'Back',
+    leaveTitle: 'Leave the exam?',
+    leaveMessage: 'Your answers are saved and you can come back, but the timer keeps running.',
+    leaveStay: 'Keep going',
+    leaveGo: 'Leave',
     tryAgainButton: 'Try again',
     loadError: "This exam doesn't exist, or something went wrong loading it.",
     retry: 'Try again',
@@ -246,6 +256,37 @@ export default function ExamScreen() {
   }, [load]);
 
   const inExam = phase === 'taking' || phase === 'review';
+
+  // Always a way out: back to wherever the student came from, or to the
+  // courses list when the exam was the first screen (opened from a link,
+  // or right after the app reloaded itself for an update).
+  const navigation = useNavigation();
+  const goBack = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/courses');
+  }, [router]);
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.backA11y} style={{ paddingHorizontal: 4 }}>
+          <Ionicons name={BACK_CHEVRON} size={24} color={colors.text} />
+        </Pressable>
+      ),
+    });
+  }, [navigation, goBack, t.backA11y]);
+
+  // Leaving mid-exam (header back, Android back button or swipe) asks first,
+  // since the timer keeps running while the student is away.
+  useEffect(() => {
+    if (!inExam) return;
+    return navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+      Alert.alert(t.leaveTitle, t.leaveMessage, [
+        { text: t.leaveStay, style: 'cancel' },
+        { text: t.leaveGo, style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+      ]);
+    });
+  }, [inExam, navigation, t]);
 
   useEffect(() => {
     if (!inExam) return;
@@ -751,7 +792,7 @@ export default function ExamScreen() {
                 <Text style={styles.retakeText}>{t.tryAgainButton}</Text>
               </Pressable>
             ) : null}
-            <PressableScale style={styles.backWrap} onPress={() => router.back()}>
+            <PressableScale style={styles.backWrap} onPress={goBack}>
               <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.backButton}>
                 <Text style={styles.backButtonText}>{t.backButton}</Text>
               </LinearGradient>

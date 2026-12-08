@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useLanguage } from '@/context/LanguageContext';
 import { colors, gradientBrand, radius, spacing } from '@/constants/theme';
 
@@ -121,12 +122,11 @@ export default function LoginScreen() {
         value={email}
         onChangeText={setEmail}
       />
-      <TextInput
+      <PasswordInput
         style={styles.input}
         ref={passwordRef}
         placeholder={t.password}
         placeholderTextColor={colors.textFaint}
-        secureTextEntry
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"
