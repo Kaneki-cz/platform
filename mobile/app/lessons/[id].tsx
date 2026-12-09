@@ -22,6 +22,7 @@ import { SegmentQuiz } from '@/components/SegmentQuiz';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
+import { buildSegments, type Segment } from '@/lib/segments';
 import type { EnrollmentStatus, LessonDetail, Question } from '@/lib/types';
 
 // Don't bother persisting the first few seconds of playback — avoids a
@@ -86,38 +87,6 @@ const STRINGS: Record<'ar' | 'en', LessonStrings> = {
     backToChapter: 'Back to the chapter',
   },
 };
-
-interface Segment {
-  // null only for the trailing "no specific pause point" group before the
-  // video's real duration is known — resolved to a real second value below.
-  pauseAtSeconds: number | null;
-  startSeconds: number;
-  questions: Question[];
-}
-
-/** Groups questions (already ordered by the backend: numeric
- * pause_at_seconds ascending, then the "no pause point" group last) into
- * per-part segments, and resolves that trailing group's boundary to the
- * video's real duration once known. */
-function buildSegments(questions: Question[], duration: number | null): Segment[] {
-  const segments: Segment[] = [];
-  let start = 0;
-  for (const q of questions) {
-    const last = segments[segments.length - 1];
-    if (last && last.pauseAtSeconds === q.pause_at_seconds) {
-      last.questions.push(q);
-      continue;
-    }
-    if (last && last.pauseAtSeconds != null) start = last.pauseAtSeconds;
-    segments.push({ pauseAtSeconds: q.pause_at_seconds, startSeconds: start, questions: [q] });
-  }
-  if (duration != null) {
-    for (const seg of segments) {
-      if (seg.pauseAtSeconds == null) seg.pauseAtSeconds = Math.floor(duration);
-    }
-  }
-  return segments;
-}
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

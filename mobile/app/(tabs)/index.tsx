@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import type { Course, ProgressEntry, ProgressSummary } from '@/lib/types';
+import { lessonCounts, overallCompletion } from '@/lib/progress';
 import { FORWARD_CHEVRON } from '@/lib/rtl';
 
 const STRINGS = {
@@ -57,10 +58,6 @@ const STRINGS = {
   },
 };
 
-// A lesson counts as "done" from here up — the player marks progress in
-// steps, so a fully-watched lesson can land a hair under 100.
-const DONE_THRESHOLD = 90;
-
 export default function HomeScreen() {
   const { user } = useAuth();
   const { language } = useLanguage();
@@ -92,18 +89,9 @@ export default function HomeScreen() {
     }, [load]),
   );
 
-  // With the summary: progress across every lesson in every course (unwatched
-  // ones count as 0). Without it: the average over lessons opened so far.
-  const totalLessons = summary?.courses.reduce((n, c) => n + c.lesson_count, 0) ?? 0;
-  const overallCompletion =
-    summary && totalLessons > 0
-      ? Math.round(summary.courses.reduce((sum, c) => sum + c.percent * c.lesson_count, 0) / totalLessons)
-      : progress.length
-        ? Math.round(progress.reduce((sum, p) => sum + p.completion_percent, 0) / progress.length)
-        : 0;
+  const overall = overallCompletion(summary, progress);
   const courseProgress = new Map((summary?.courses ?? []).map((c) => [c.course_id, c]));
-  const doneCount = progress.filter((p) => p.completion_percent >= DONE_THRESHOLD).length;
-  const inProgressCount = progress.filter((p) => p.completion_percent > 0 && p.completion_percent < DONE_THRESHOLD).length;
+  const { done: doneCount, inProgress: inProgressCount } = lessonCounts(progress);
 
   // No chapters at all yet (usually: not enrolled with a teacher) — a 0%
   // ring and three zeros said nothing; show what to do instead.
@@ -126,8 +114,8 @@ export default function HomeScreen() {
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <ProgressRing percent={overallCompletion}>
-          <RingLabel percent={overallCompletion} caption={t.overall} />
+        <ProgressRing percent={overall}>
+          <RingLabel percent={overall} caption={t.overall} />
         </ProgressRing>
         <View style={styles.stats}>
           <Stat value={doneCount} label={t.completed} color={colors.success} />

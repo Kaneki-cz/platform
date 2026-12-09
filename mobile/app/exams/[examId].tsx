@@ -16,6 +16,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
 import { ApiError, getAttemptResult, getExamStatus, saveExamDraft, startExam, submitExam } from '@/lib/api';
 import type { ExamAnswerSubmit, ExamQuestionForStudent, ExamStartResult, ExamStatus, ExamSubmitResult } from '@/lib/types';
+import { formatDuration, isAnswered, orderedChoices, startAction } from '@/lib/exam';
 import { BACK_CHEVRON, FORWARD_CHEVRON } from '@/lib/rtl';
 
 const STRINGS = {
@@ -186,28 +187,9 @@ const DRAFT_DEBOUNCE_MS = 800;
 // Countdown turns red under this many seconds.
 const LOW_TIME_SECONDS = 60;
 
-function formatDuration(totalSeconds: number): string {
-  const safe = Math.max(0, totalSeconds);
-  const h = Math.floor(safe / 3600);
-  const m = Math.floor((safe % 3600) / 60);
-  const s = safe % 60;
-  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
-  return `${h > 0 ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`;
-}
-
 function formatWhen(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleString('ar-EG-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-}
-
-function orderedChoices(q: ExamQuestionForStudent): [string, string][] {
-  if (!q.choices) return [];
-  const keys = q.choice_order?.length ? q.choice_order : Object.keys(q.choices);
-  return keys.filter((k) => k in q.choices!).map((k) => [k, q.choices![k]]);
-}
-
-function isAnswered(answers: Record<string, string>, id: string) {
-  return (answers[id] ?? '').trim().length > 0;
 }
 
 export default function ExamScreen() {
@@ -834,16 +816,14 @@ function IntroView({
   // An attempt still waiting for the teacher to grade its essays: the main
   // action becomes "view it", and starting another attempt is a quieter
   // secondary option — "Retake" here read as if the attempt had failed.
-  const pendingAttempt = resuming ? undefined : history.find((h) => h.pending_review);
-  const startLabel = resuming
-    ? t.resumeButton
-    : pendingAttempt
-      ? t.newAttemptButton
-      : status.passed
-        ? t.practiceAgainButton
-        : history.length
-          ? t.retakeButton
-          : t.startButton;
+  const { action, pendingAttemptId } = startAction(status);
+  const startLabel = {
+    resume: t.resumeButton,
+    newAttempt: t.newAttemptButton,
+    practiceAgain: t.practiceAgainButton,
+    retake: t.retakeButton,
+    start: t.startButton,
+  }[action];
   const blockedText =
     status.blocked_reason === 'max_attempts'
       ? t.blockedMax
@@ -889,13 +869,13 @@ function IntroView({
 
         {status.time_limit_minutes && canStart && !resuming ? <Text style={styles.timeWarning}>{t.timeWarning}</Text> : null}
 
-        {pendingAttempt ? (
+        {pendingAttemptId ? (
           <>
             <View style={styles.pendingNotice}>
               <Ionicons name="hourglass-outline" size={16} color={colors.accent} />
               <Text style={styles.pendingNoticeText}>{t.pendingNotice}</Text>
             </View>
-            <PressableScale style={styles.startWrap} onPress={() => onOpenResult(pendingAttempt.attempt_id)}>
+            <PressableScale style={styles.startWrap} onPress={() => onOpenResult(pendingAttemptId)}>
               <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.startButton}>
                 <Text style={styles.startButtonText}>{t.viewPendingButton}</Text>
               </LinearGradient>

@@ -271,7 +271,7 @@ function renderFlow(
 /** Splits plain text into word-level flow items, each carrying its own
  * leading space (except the first) so a wrapping flex row breaks at word
  * boundaries the same way native text wrapping would. */
-function splitWords(s: string): string[] {
+export function splitWords(s: string): string[] {
   // A left-to-right run like "3 m" or "2 kg" stays ONE flow item: split at
   // its space, the RTL flex row would lay "3" and "m" out right-to-left and
   // show "m 3". isolateLtrRuns wraps each such run in LRI…PDI; the spaces
@@ -291,7 +291,7 @@ const LTR_RUN_RE = /[0-9A-Za-z][0-9A-Za-z.,\/^²³°µΩ%·×*+=()' -]*[0-9A-Za-
 /** Wraps every multi-word left-to-right run of an Arabic string in an LTR
  * isolate (LRI…PDI) so it reads in its own order. Strings with no Arabic
  * are returned unchanged. */
-function isolateLtrRuns(s: string): string {
+export function isolateLtrRuns(s: string): string {
   if (!RTL_CHAR_RE.test(s)) return s;
   return s.replace(LTR_RUN_RE, (run) => (/\s/.test(run) ? `${LRI}${run}${PDI}` : run));
 }
