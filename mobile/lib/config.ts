@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './secureStore';
 
 // Points the app at the FastAPI backend. Per the plan's security rule, the
 // app talks ONLY to this backend — never directly to Qwen.

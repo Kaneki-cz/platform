@@ -1,5 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './secureStore';
 
 import { getApiBaseUrl } from './config';
 import { translateApiError } from './errors';

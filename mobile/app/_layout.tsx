@@ -18,6 +18,10 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { AuthProvider } from '@/context/AuthContext';
 import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { colors, fonts } from '@/constants/theme';
+import { installWebDialogs } from '@/lib/webDialogs';
+
+// Browser preview only (no-op on the phone): make Alert.alert confirm dialogs work.
+installWebDialogs();
 
 // Best-effort app-wide default: every <Text>/<TextInput> that doesn't set
 // its own fontFamily picks up Readex Pro instead of the platform default
@@ -74,7 +78,7 @@ function RootStack() {
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       <Stack.Screen
         name="lessons/[id]"
-        options={{ headerShown: true, title: language === 'ar' ? 'الدرس' : 'Lesson', presentation: 'card' }}
+        options={{ headerShown: true, title: language === 'ar' ? 'المحاضرة' : 'Lecture', presentation: 'card' }}
       />
       <Stack.Screen
         name="exams/[examId]"
