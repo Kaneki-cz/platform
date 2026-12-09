@@ -20,7 +20,7 @@ from app.models.exam import Exam
 from app.models.lesson import Lesson
 from app.models.question import Question, QuestionAttempt
 from app.models.user import User
-from app.services import activity, b2_storage
+from app.services import activity, b2_storage, lesson_access
 from app.schemas.question import (
     QuestionAdminOut,
     QuestionAttemptCreate,
@@ -79,6 +79,10 @@ def list_lesson_questions(
     lesson = db.get(Lesson, lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
+
+    # A locked lecture's quiz stays hidden along with its video and text.
+    if lesson_access.lock_state(db, current_user, lesson).locked:
+        return []
 
     questions = _ordered_questions(db, lesson_id)
     latest_by_question: dict[uuid.UUID, QuestionAttempt] = {}

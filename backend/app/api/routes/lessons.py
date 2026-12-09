@@ -7,11 +7,10 @@ from app.api.deps import ensure_can_manage_course, get_current_user, require_ins
 from app.db.database import get_db
 from app.models.course import Course
 from app.models.lesson import Lesson
-from app.models.lesson_access_code import LessonAccessCode
 from app.models.progress import LessonProgress
 from app.models.user import User, UserRole
 from app.schemas.course import LessonCreate, LessonDetailOut, LessonUpdate
-from app.services import b2_storage, exam_gate
+from app.services import b2_storage, lesson_access
 
 router = APIRouter(prefix="/api/v1/lessons", tags=["lessons"])
 
@@ -30,43 +29,18 @@ def get_lesson(
     views_used: int | None = None
     views_allowed: int | None = None
     view_limit_reached = False
-    requires_code = False
-    code_unlocked = True
-    locked_by_exam = False
-
-    # Same staff-exempt, opt-in-per-lesson policy as the other gates below —
-    # see app/services/exam_gate.py. Checked first so a locked lesson never
-    # falls through to the code/view-count logic and silently burns a view
-    # or requires a code before the exam gate is even satisfied.
-    if current_user.role == UserRole.student:
-        locked_by_exam = exam_gate.is_locked_by_exam(
-            db, current_user.id, lesson.course_id, lesson.order_index, lesson.exempt_from_exam_gate
-        )
-        if locked_by_exam:
-            video_url = None
-
-    # Same staff-exempt policy as max_views below: only a student can ever be
-    # gated by a code, and only for a lecture an instructor/admin actually
-    # generated codes for (see app/models/lesson_access_code.py). Checked
-    # before the view-count logic below so a student who hasn't unlocked the
-    # video yet never has a view silently burned against a video they can't
-    # even see.
-    if current_user.role == UserRole.student:
-        requires_code = (
-            db.query(LessonAccessCode.id).filter(LessonAccessCode.lesson_id == lesson.id).first() is not None
-        )
-        if requires_code:
-            code_unlocked = (
-                db.query(LessonAccessCode.id)
-                .filter(
-                    LessonAccessCode.lesson_id == lesson.id,
-                    LessonAccessCode.redeemed_by_user_id == current_user.id,
-                )
-                .first()
-                is not None
-            )
-            if not code_unlocked:
-                video_url = None
+    # Exam gate and code gate (see app/services/lesson_access.py). Checked
+    # before the view-count logic below so a locked lecture never silently
+    # burns a view. A locked lecture hands back neither its video nor its
+    # text: the app shows why it's locked instead.
+    state = lesson_access.lock_state(db, current_user, lesson)
+    requires_code = state.requires_code
+    code_unlocked = state.code_unlocked
+    locked_by_exam = state.locked_by_exam
+    content = lesson.content
+    if state.locked:
+        video_url = None
+        content = None
 
     # The view-count cap only ever applies to students, and only to lessons
     # an instructor/admin explicitly opted into limiting (max_views is NULL
@@ -116,7 +90,7 @@ def get_lesson(
     return LessonDetailOut(
         id=lesson.id,
         title=lesson.title,
-        content=lesson.content,
+        content=content,
         video_url=video_url,
         cover_image_url=lesson.cover_image_url,
         order_index=lesson.order_index,
