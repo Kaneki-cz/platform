@@ -94,7 +94,7 @@ def generate_lesson_codes(
     """Generating even one code here is what switches this lecture into
     "requires a code" mode for students going forward — see
     app/api/routes/lessons.py's get_lesson and
-    app/api/routes/courses.py's _annotate_code_gate."""
+    app/services/lesson_access.py."""
     lesson = _get_lesson_or_404(db, lesson_id)
     ensure_can_manage_course(db, current_user, lesson.course_id)
 

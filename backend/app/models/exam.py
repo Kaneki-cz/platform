@@ -19,7 +19,7 @@ class Exam(Base):
     `order_index`, sharing the SAME numbering space as Lesson.order_index:
     any lesson in this course whose order_index is greater than this exam's
     is locked for students until they pass it (best-attempt score >=
-    passing_percent) — see app/services/exam_gate.py for the actual
+    passing_percent) — see app/services/lesson_access.py for the actual
     enforcement, applied in both app/api/routes/courses.py (the
     chapter/lecture LIST) and app/api/routes/lessons.py (a single lecture
     fetch, which withholds video_url the same way it already does for

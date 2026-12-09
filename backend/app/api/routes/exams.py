@@ -2,7 +2,7 @@
 app/api/routes/questions.py. An exam sits at a specific point in a course's
 lesson order (Exam.order_index, sharing Lesson.order_index's numbering
 space) and gates every lesson after it until the student passes it — see
-app/services/exam_gate.py for the enforcement, applied in both
+app/services/lesson_access.py for the enforcement, applied in both
 app/api/routes/courses.py (the chapter/lecture LIST) and
 app/api/routes/lessons.py (a single lecture fetch).
 

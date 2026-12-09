@@ -45,10 +45,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_instructor_or_admin
 from app.db.database import get_db
 from app.models.lesson import Lesson
-from app.models.lesson_access_code import LessonAccessCode
 from app.models.progress import LessonProgress
 from app.models.user import User, UserRole
-from app.services import b2_storage, exam_gate
+from app.services import b2_storage, lesson_access
 
 router = APIRouter(prefix="/api/v1/uploads", tags=["uploads"])
 
@@ -206,31 +205,12 @@ async def get_video_signed_url(
         if not lesson:
             raise HTTPException(status_code=404, detail="Lesson not found")
 
-        # Exam gate — same check as GET /lessons/{id}.
-        if exam_gate.is_locked_by_exam(
-            db, current_user.id, lesson.course_id, lesson.order_index, lesson.exempt_from_exam_gate
-        ):
+        # Same lock check as GET /lessons/{id} (services/lesson_access.py).
+        state = lesson_access.lock_state(db, current_user, lesson)
+        if state.locked_by_exam:
             raise HTTPException(status_code=403, detail="This lesson is locked by an exam gate")
-
-        # Code gate — same check as GET /lessons/{id}.
-        requires_code = (
-            db.query(LessonAccessCode.id)
-            .filter(LessonAccessCode.lesson_id == lesson.id)
-            .first()
-            is not None
-        )
-        if requires_code:
-            code_unlocked = (
-                db.query(LessonAccessCode.id)
-                .filter(
-                    LessonAccessCode.lesson_id == lesson.id,
-                    LessonAccessCode.redeemed_by_user_id == current_user.id,
-                )
-                .first()
-                is not None
-            )
-            if not code_unlocked:
-                raise HTTPException(status_code=403, detail="This lesson requires an access code")
+        if state.locked:
+            raise HTTPException(status_code=403, detail="This lesson requires an access code")
 
         # Note: view-limit is intentionally NOT re-checked here. The view
         # counter is incremented in GET /lessons/{id} when the lesson screen

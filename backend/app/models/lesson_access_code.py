@@ -17,7 +17,7 @@ class LessonAccessCode(Base):
     exactly as before (open to any student, subject to max_views as usual);
     generating even one code for a lecture switches it into "requires a
     code" mode going forward — see app/api/routes/lessons.py's get_lesson
-    and app/api/routes/courses.py's _annotate_code_gate for the enforcement.
+    and app/services/lesson_access.py for the enforcement.
 
     `code` is UNIQUE ACROSS THE WHOLE TABLE (not just within one lesson) on
     purpose, per the actual requirement: a code that unlocks one lecture

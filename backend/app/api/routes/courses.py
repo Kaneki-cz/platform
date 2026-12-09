@@ -20,7 +20,6 @@ from app.db.database import get_db
 from app.models.course import Course
 from app.models.exam import Exam, ExamAttempt
 from app.models.lesson import Lesson
-from app.models.lesson_access_code import LessonAccessCode
 from app.models.progress import LessonProgress
 from app.models.question import Question, QuestionAttempt
 from app.models.subject import Subject
@@ -43,7 +42,7 @@ from app.schemas.course import (
     VideoActivityOut,
     VideoSkipFlagOut,
 )
-from app.services import b2_storage
+from app.services import b2_storage, lesson_access
 from app.services.grades_export import build_grades_workbook
 
 router = APIRouter(prefix="/api/v1/courses", tags=["courses"])
@@ -135,8 +134,8 @@ def get_course(
 
     out = CourseDetailOut.model_validate(course)
     _annotate_quiz_passed(db, current_user, course, out)
-    _annotate_code_gate(db, current_user, course, out)
-    _annotate_exam_gate(db, current_user, course, out)
+    _annotate_exam_summaries(db, current_user, course, out)
+    _annotate_locks(db, current_user, course, out)
     return out
 
 
@@ -186,44 +185,25 @@ def _annotate_quiz_passed(db: Session, current_user: User, course: Course, out: 
             lesson_out.quiz_passed = passed_by_lesson[lesson_out.id]
 
 
-def _annotate_code_gate(db: Session, current_user: User, course: Course, out: CourseDetailOut) -> None:
-    """Sets requires_code/code_unlocked on each lesson in `out.lessons` —
-    same staff-exempt, opt-in-per-lesson policy as
-    app/api/routes/lessons.py's get_lesson (see that function's own
-    comments); kept here too so the chapter/lecture LIST screen can show the
-    right locked-by-code state without a get_lesson call per row. Only ever
-    computed for students — every lesson stays at its LessonOut default
-    (requires_code=False, code_unlocked=True) for instructor/admin viewers."""
-    if current_user.role != UserRole.student:
-        return
-
-    lesson_ids = [lesson.id for lesson in course.lessons]
-    if not lesson_ids:
-        return
-
-    codes = (
-        db.query(LessonAccessCode.lesson_id, LessonAccessCode.redeemed_by_user_id)
-        .filter(LessonAccessCode.lesson_id.in_(lesson_ids))
-        .all()
-    )
-    gated_lesson_ids = {lesson_id for lesson_id, _redeemed_by in codes}
-    unlocked_lesson_ids = {lesson_id for lesson_id, redeemed_by in codes if redeemed_by == current_user.id}
-
+def _annotate_locks(db: Session, current_user: User, course: Course, out: CourseDetailOut) -> None:
+    """Sets locked_by_exam / requires_code / code_unlocked on each lecture in
+    `out.lessons`, from the same rule every lecture endpoint uses (see
+    app/services/lesson_access.py), so the list never disagrees with what
+    opening the lecture does. Staff keep the LessonOut defaults (open)."""
+    states = lesson_access.lock_states(db, current_user, list(course.lessons))
     for lesson_out in out.lessons:
-        if lesson_out.id in gated_lesson_ids:
-            lesson_out.requires_code = True
-            lesson_out.code_unlocked = lesson_out.id in unlocked_lesson_ids
+        state = states.get(lesson_out.id)
+        if state is None:
+            continue
+        lesson_out.locked_by_exam = state.locked_by_exam
+        lesson_out.requires_code = state.requires_code
+        lesson_out.code_unlocked = state.code_unlocked
 
 
-def _annotate_exam_gate(db: Session, current_user: User, course: Course, out: CourseDetailOut) -> None:
-    """Fills out.exams with every standalone Exam in this course (with
-    pass/fail computed for current_user, if they're a student), and sets
-    locked_by_exam on each lesson in out.lessons that has one or more
-    unpassed exams earlier in the course's ordering — unless that lesson
-    opted out via exempt_from_exam_gate. Instructors/admins are never
-    gated (out.exams still lists every exam for them, just without a
-    passed/best_score_percent verdict) — same staff-exempt policy as
-    _annotate_code_gate above."""
+def _annotate_exam_summaries(db: Session, current_user: User, course: Course, out: CourseDetailOut) -> None:
+    """Fills out.exams with every standalone Exam in this course, with
+    pass/fail and best score for current_user if they're a student.
+    Instructors/admins still get every exam, just without a verdict."""
     exams = db.query(Exam).filter(Exam.course_id == course.id).order_by(Exam.order_index).all()
 
     passed_exam_ids: set[uuid.UUID] = set()
@@ -251,18 +231,6 @@ def _annotate_exam_gate(db: Session, current_user: User, course: Course, out: Co
             summary.best_score_percent = best_score_by_exam.get(exam.id) if exam.id in passed_exam_ids else None
         exam_summaries.append(summary)
     out.exams = exam_summaries
-
-    if current_user.role != UserRole.student or not exams:
-        return
-
-    lessons_by_id = {lesson.id: lesson for lesson in course.lessons}
-    for lesson_out in out.lessons:
-        lesson = lessons_by_id.get(lesson_out.id)
-        if lesson is None or lesson.exempt_from_exam_gate:
-            continue
-        gating = [e for e in exams if e.order_index < lesson.order_index]
-        if gating and not all(e.id in passed_exam_ids for e in gating):
-            lesson_out.locked_by_exam = True
 
 
 @router.get("/mine/managed", response_model=list[ManagedCourseOut])
@@ -301,7 +269,7 @@ def my_dashboard(
     list. All real numbers computed from Lesson/Exam/ExamAttempt rows —
     nothing here is mocked. Only completed attempts (submitted_at set)
     count toward the score/pass-rate numbers, same as everywhere else exam
-    results are surfaced (see _annotate_exam_gate above)."""
+    results are surfaced (see _annotate_locks above)."""
     query = db.query(Course)
     if current_user.role == UserRole.admin:
         pass
@@ -695,7 +663,7 @@ def course_student_report(
 
     # Only a completed attempt (submitted_at set) counts as "took the exam"
     # — same rule as everywhere else exam results are surfaced (see
-    # my_dashboard above and _annotate_exam_gate below).
+    # my_dashboard above and _annotate_locks below).
     attempted_by_user: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
     if exam_titles:
         rows = (

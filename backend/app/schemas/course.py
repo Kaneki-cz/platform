@@ -42,7 +42,7 @@ class LessonOut(BaseModel):
     # max_views/quiz_passed. False (the default) for every lecture that
     # never opted into the code-gate feature, so nothing changes for
     # existing content. Only ever computed for a signed-in STUDENT — see
-    # app/api/routes/courses.py's _annotate_code_gate and
+    # app/services/lesson_access.py and
     # app/api/routes/lessons.py's get_lesson (instructors/admins are never
     # gated, same policy as max_views).
     requires_code: bool = False
@@ -55,7 +55,7 @@ class LessonOut(BaseModel):
     code_unlocked: bool = True
     # True once current_user (a student) is blocked from this lecture by
     # one or more unpassed standalone exams earlier in the same course —
-    # see app/services/exam_gate.py. Always False for instructors/admins,
+    # see app/services/lesson_access.py. Always False for instructors/admins,
     # and for any lesson with exempt_from_exam_gate=True. video_url is
     # withheld server-side whenever this is True (see
     # app/api/routes/lessons.py's get_lesson), same withholding approach as
@@ -120,7 +120,7 @@ class ExamSummaryOut(BaseModel):
     passing_percent: int
     question_count: int = 0
     # Only ever computed for a signed-in STUDENT (see
-    # app/api/routes/courses.py's _annotate_exam_gate) — None for
+    # app/api/routes/courses.py's _annotate_exam_summaries) — None for
     # instructors/admins and for a student who hasn't attempted it yet.
     passed: bool | None = None
     best_score_percent: float | None = None
@@ -144,7 +144,7 @@ class CourseOut(BaseModel):
 class CourseDetailOut(CourseOut):
     lessons: list[LessonOut] = []
     # Empty for the common case (a course with no standalone exams) —
-    # populated by app/api/routes/courses.py's _annotate_exam_gate.
+    # populated by app/api/routes/courses.py's _annotate_exam_summaries.
     exams: list[ExamSummaryOut] = []
 
 

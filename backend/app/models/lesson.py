@@ -34,7 +34,7 @@ class Lesson(Base):
     # order_index) hasn't been passed yet by the current student. False by
     # default for every lesson, so the gate applies everywhere an exam
     # exists unless someone explicitly opts a lecture out. Enforced in
-    # app/services/exam_gate.py, used by both app/api/routes/courses.py
+    # app/services/lesson_access.py, used by both app/api/routes/courses.py
     # (the chapter/lecture LIST) and app/api/routes/lessons.py (single
     # lecture fetch, which withholds video_url the same way it does for
     # max_views/access codes). Requires migrate_v9_exams.py on an existing
