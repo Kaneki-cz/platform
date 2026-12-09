@@ -86,7 +86,7 @@ type Strings = (typeof STRINGS)['ar'];
 /** Turns the server's English error text into a message for the student. */
 function explain(e: unknown, t: Strings): string {
   if (!(e instanceof ApiError)) return t.generic;
-  const msg = e.message;
+  const msg = e.detail;
   const n = /(\d+)/.exec(msg)?.[1];
   if (e.status === 429) return n ? t.wait(n) : t.generic;
   if (/expired/i.test(msg)) return t.expired;
@@ -136,7 +136,7 @@ export default function ForgotPasswordScreen() {
       setCooldown(RESEND_COOLDOWN_SECONDS);
       if (isResend) setNotice(t.sent);
     } catch (e) {
-      const n = e instanceof ApiError && e.status === 429 ? /(\d+)/.exec(e.message)?.[1] : undefined;
+      const n = e instanceof ApiError && e.status === 429 ? /(\d+)/.exec(e.detail)?.[1] : undefined;
       if (n) {
         // A code was sent moments ago — go on to the code step and show
         // the real remaining wait instead of an error.

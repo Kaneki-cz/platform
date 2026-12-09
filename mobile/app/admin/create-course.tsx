@@ -6,6 +6,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { ImageCropModal } from '@/components/ImageCropPicker';
 import { ResolvedImage } from '@/components/ResolvedImage';
 import { ApiError, createCourse, uploadImage } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/constants/theme';
 import { GRADE_LEVELS, type GradeLevel } from '@/lib/types';
 
@@ -53,7 +54,7 @@ export default function CreateCourseScreen() {
       setCoverImageUrl(url);
       setCoverPreview(croppedUri);
     } catch (e) {
-      const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
+      const detail = errorMessage(e);
       setError(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingPhoto(false);

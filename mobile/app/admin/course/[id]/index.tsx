@@ -31,6 +31,7 @@ import {
   uploadImage,
   uploadVideo,
 } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { CourseDetail, LessonAccessCode } from '@/lib/types';
 
@@ -208,7 +209,7 @@ export default function ManageCourseScreen() {
       setCoverImageUrl(url);
       setCoverImagePreview(croppedUri);
     } catch (e) {
-      const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
+      const detail = errorMessage(e);
       setError(`رفع صورة الغلاف فشل: ${detail}`);
     } finally {
       setUploadingCoverImage(false);
@@ -257,7 +258,7 @@ export default function ManageCourseScreen() {
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error('Video upload failed:', e);
-      const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
+      const detail = errorMessage(e);
       setError(`رفع الفيديو فشل: ${detail}`);
     } finally {
       setUploading(false);

@@ -35,6 +35,7 @@ import {
   updateTeacher,
   uploadImage,
 } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/constants/theme';
 import { subjectIconSource } from '@/lib/subjectIcon';
 import { GRADE_LEVELS, type GradeLevel, type SubjectDetail, type Teacher, type TeacherGroup, type User } from '@/lib/types';
@@ -151,7 +152,7 @@ export default function ManageSubjectScreen() {
         setCoverPreview(croppedUri);
       }
     } catch (e) {
-      const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
+      const detail = errorMessage(e);
       const setErr = kind === 'teacher' ? setTeacherError : setError;
       setErr(`رفع الصورة فشل: ${detail}`);
     } finally {

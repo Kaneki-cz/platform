@@ -2,6 +2,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as SecureStore from 'expo-secure-store';
 
 import { getApiBaseUrl } from './config';
+import { translateApiError } from './errors';
 import { setOffline } from './network';
 import { notifySessionExpired } from './session';
 import type {
@@ -285,12 +286,19 @@ export async function setToken(token: string | null): Promise<void> {
   }
 }
 
+/**
+ * A failed request. `message` is the Arabic sentence to show the user
+ * (see lib/errors.ts); `detail` is the server's original text, for code
+ * that needs to read it (numbers in a cooldown message, for instance).
+ */
 export class ApiError extends Error {
+  public detail: string;
   constructor(
     public status: number,
-    message: string,
+    detail: unknown,
   ) {
-    super(message);
+    super(translateApiError(status, detail));
+    this.detail = typeof detail === 'string' ? detail : JSON.stringify(detail);
   }
 }
 
@@ -331,7 +339,7 @@ async function request<T>(
   }
 
   if (!res.ok) {
-    let detail = res.statusText;
+    let detail: unknown = res.statusText;
     try {
       const body = await res.json();
       detail = body.detail ?? detail;

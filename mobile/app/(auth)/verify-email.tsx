@@ -1,12 +1,14 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { colors, gradientBrand, radius, spacing } from '@/constants/theme';
+import { colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
+import { BACK_CHEVRON } from '@/lib/rtl';
 
 // Matches backend settings.VERIFICATION_RESEND_COOLDOWN_SECONDS (see
 // backend/app/core/config.py) — only used to start the countdown right
@@ -22,28 +24,36 @@ const CODE_LENGTH = 6;
 
 const STRINGS = {
   ar: {
-    heroTitle: 'تأكيد الحساب',
-    heroSubtitle: (email: string) => `بعتنا كود لـ ${email} — صالح لمدة ${CODE_EXPIRE_MINUTES} دقايق`,
+    back: 'رجوع',
+    heroTitle: 'أكّد إيميلك',
+    sentTo: 'بعتنا كود من 6 أرقام على:',
+    heroSubtitle: `الكود صالح لمدة ${CODE_EXPIRE_MINUTES} دقايق، ولو مش لاقيه بُص في الرسائل المزعجة.`,
     cardLabel: 'اكتب الكود اللي وصلك',
-    verify: 'تأكيد',
+    verify: 'تأكيد ودخول',
     resendReadyIn: 'إعادة الإرسال متاحة بعد',
     resendPrefix: 'ملقتش الكود؟',
     resend: 'إعادة الإرسال',
     resendSent: 'تم إرسال كود جديد لإيميلك.',
     genericError: 'حصلت مشكلة. حاول تاني.',
     missingEmail: 'مفيش إيميل محدد — ارجع لشاشة التسجيل وجرب تاني.',
+    helpTitle: 'الكود مش بيوصل؟',
+    helpBody: 'اتأكد إن الإيميل مكتوب صح، ولو لسه مش بيوصل كلّم المستر أو الدعم.',
   },
   en: {
-    heroTitle: 'Verify your account',
-    heroSubtitle: (email: string) => `We sent a code to ${email} — valid for ${CODE_EXPIRE_MINUTES} minutes`,
+    back: 'Back',
+    heroTitle: 'Confirm your email',
+    sentTo: 'We sent a 6-digit code to:',
+    heroSubtitle: `It's valid for ${CODE_EXPIRE_MINUTES} minutes; check spam if you can't find it.`,
     cardLabel: 'Enter the code you received',
-    verify: 'Verify',
+    verify: 'Verify and continue',
     resendReadyIn: 'Resend available in',
     resendPrefix: "Didn't get a code?",
     resend: 'Resend',
     resendSent: 'A new code was sent to your email.',
     genericError: 'Something went wrong. Please try again.',
     missingEmail: 'No email to verify — go back to the sign-up screen and try again.',
+    helpTitle: 'Code not arriving?',
+    helpBody: 'Check the email is spelled right; if it still does not arrive, contact your teacher or support.',
   },
 };
 
@@ -154,6 +164,9 @@ export default function VerifyEmailScreen() {
       // redirects to (tabs) as soon as `user` is set, same as login.tsx.
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t.genericError);
+      // Start over on a wrong code so the student can retype it.
+      setDigits(Array(CODE_LENGTH).fill(''));
+      inputRefs.current[0]?.focus();
     } finally {
       setSubmitting(false);
     }
@@ -174,7 +187,7 @@ export default function VerifyEmailScreen() {
         // seconds (see backend app/api/routes/auth.py's /resend-verification)
         // — pull that number out to sync this screen's own countdown to it
         // rather than showing a redundant error on top of a running timer.
-        const match = /(\d+)/.exec(e.message);
+        const match = /(\d+)/.exec(e.detail);
         if (e.status === 429 && match) {
           setCooldown(parseInt(match[1], 10));
         } else {
@@ -189,179 +202,162 @@ export default function VerifyEmailScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={gradientBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-        <View style={styles.heroBlob} pointerEvents="none" />
-        <Text style={styles.heroIcon}>🔐</Text>
-        <Text style={styles.heroTitle}>{t.heroTitle}</Text>
-        <Text style={styles.heroSubtitle}>{t.heroSubtitle(email || '—')}</Text>
-      </LinearGradient>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Pressable onPress={() => router.back()} hitSlop={10} style={styles.back} accessibilityRole="button" accessibilityLabel={t.back}>
+        <Ionicons name={BACK_CHEVRON} size={20} color={colors.textMuted} />
+        <Text style={styles.backText}>{t.back}</Text>
+      </Pressable>
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>{t.cardLabel}</Text>
+      <View style={styles.iconWrap}>
+        <Ionicons name="mail-unread-outline" size={28} color={colors.primary} />
+      </View>
+      <Text style={styles.title}>{t.heroTitle}</Text>
+      <Text style={styles.sentTo}>{t.sentTo}</Text>
+      <Text style={styles.email} numberOfLines={1} adjustsFontSizeToFit>
+        {email || '—'}
+      </Text>
+      <Text style={styles.intro}>{t.heroSubtitle}</Text>
 
-        <View style={styles.digitsRow}>
-          {digits.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={(el) => {
-                inputRefs.current[index] = el;
-              }}
-              style={[styles.digitBox, digit && styles.digitBoxFilled]}
-              keyboardType="number-pad"
-              maxLength={CODE_LENGTH} // allows a full paste to land in one box, see onDigitChange
-              value={digit}
-              onChangeText={(v) => onDigitChange(index, v)}
-              onKeyPress={({ nativeEvent }) => onDigitKeyPress(index, nativeEvent.key)}
-              textAlign="center"
-            />
-          ))}
-        </View>
+      <Text style={styles.cardLabel}>{t.cardLabel}</Text>
+      <View style={styles.digitsRow}>
+        {digits.map((digit, index) => (
+          <TextInput
+            key={index}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            style={[styles.digitBox, digit ? styles.digitBoxFilled : null]}
+            keyboardType="number-pad"
+            maxLength={CODE_LENGTH} // allows a full paste to land in one box, see onDigitChange
+            value={digit}
+            onChangeText={(v) => onDigitChange(index, v)}
+            onKeyPress={({ nativeEvent }) => onDigitKeyPress(index, nativeEvent.key)}
+            onSubmitEditing={() => code.length === CODE_LENGTH && !submitting && onSubmit()}
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+            textContentType={index === 0 ? 'oneTimeCode' : 'none'}
+            autoFocus={index === 0}
+            textAlign="center"
+            accessibilityLabel={`${t.cardLabel} ${index + 1}`}
+          />
+        ))}
+      </View>
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
-        <Pressable onPress={onSubmit} disabled={submitting || code.length !== CODE_LENGTH}>
-          {({ pressed }) => (
-            <LinearGradient
-              colors={gradientBrand}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[
-                styles.button,
-                (pressed || submitting || code.length !== CODE_LENGTH) && styles.buttonFaded,
-              ]}
-            >
-              {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t.verify}</Text>}
-            </LinearGradient>
-          )}
-        </Pressable>
+      <Pressable onPress={onSubmit} disabled={submitting || code.length !== CODE_LENGTH} accessibilityRole="button">
+        {({ pressed }) => (
+          <LinearGradient
+            colors={gradientBrand}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={[styles.button, (pressed || submitting || code.length !== CODE_LENGTH) && styles.buttonFaded]}
+          >
+            {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t.verify}</Text>}
+          </LinearGradient>
+        )}
+      </Pressable>
 
-        <View style={styles.resendBox}>
-          <Text style={styles.resendLabel}>{cooldown > 0 ? t.resendReadyIn : t.resendPrefix}</Text>
-          {cooldown > 0 ? (
-            // A simple static ring (one accent-colored border side, rotated)
-            // rather than a true animated sweep — RN's plain View borders
-            // can't draw an arbitrary arc without pulling in an SVG library,
-            // and this app deliberately has none (see the project's own
-            // "new native dependency needs a full eas build, not just eas
-            // update" rule) — this reads clearly as "a countdown is running"
-            // without that cost.
-            <View style={styles.ring}>
-              <Text style={styles.ringText}>{cooldown}</Text>
-            </View>
-          ) : resending ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Pressable onPress={onResend} hitSlop={8}>
-              <Text style={styles.resendLink}>{t.resend}</Text>
-            </Pressable>
-          )}
+      <View style={styles.resendRow}>
+        {cooldown > 0 ? (
+          <Text style={styles.muted}>
+            {t.resendReadyIn} {cooldown} {language === 'ar' ? 'ثانية' : 's'}
+          </Text>
+        ) : resending ? (
+          <ActivityIndicator size="small" color={colors.primary} />
+        ) : (
+          <Pressable onPress={onResend} hitSlop={8} accessibilityRole="button">
+            <Text style={styles.muted}>
+              {t.resendPrefix} <Text style={styles.link}>{t.resend}</Text>
+            </Text>
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.help}>
+        <Ionicons name="chatbubbles-outline" size={18} color={colors.accent} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.helpTitle}>{t.helpTitle}</Text>
+          <Text style={styles.helpBody}>{t.helpBody}</Text>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.background },
-
-  // --- Hero (gradient) card ---
-  hero: {
-    borderRadius: radius.lg + 4,
-    padding: spacing.xl,
-    marginBottom: spacing.lg,
-    overflow: 'hidden',
+  screen: { flex: 1, backgroundColor: colors.background },
+  container: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl },
+  back: { position: 'absolute', top: spacing.xl, start: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  backText: { color: colors.textMuted, fontFamily: fonts.medium, fontSize: 14 },
+  iconWrap: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: `${colors.primary}1F`,
+    marginBottom: spacing.md,
   },
-  // Soft translucent circle peeking from the top-left corner — purely
-  // decorative, matches the mockup's "not just a flat gradient" texture.
-  heroBlob: {
-    position: 'absolute',
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    top: -60,
-    left: -40,
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22, textAlign: 'center', marginBottom: spacing.sm },
+  intro: {
+    color: colors.textMuted,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 23,
+    textAlign: 'center',
+    marginBottom: spacing.xl,
   },
-  heroIcon: { fontSize: 30, marginBottom: spacing.xs },
-  heroTitle: { color: colors.onPrimary, fontSize: 19, fontWeight: '800', marginBottom: 4 },
-  heroSubtitle: { color: 'rgba(4,33,43,0.75)', fontSize: 13, lineHeight: 19 },
-
-  // --- Code card ---
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg + 2,
-    padding: spacing.lg,
+  sentTo: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, textAlign: 'center' },
+  email: {
+    color: colors.text,
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    textAlign: 'center',
+    writingDirection: 'ltr',
+    marginVertical: spacing.xs,
   },
-  cardLabel: { color: colors.textMuted, fontSize: 13, textAlign: 'center', marginBottom: spacing.md },
+  cardLabel: { color: colors.text, fontFamily: fonts.medium, fontSize: 14, textAlign: 'center', marginBottom: spacing.md },
 
   // A verification code is always read/typed left-to-right (digit 1 first),
-  // regardless of the app's own language — unlike Arabic prose, digit
-  // strings aren't mirrored by convention. Plain 'row-reverse' here was a
-  // bug: on a device whose OS isn't itself set to an RTL language (the
-  // common case even for Arabic-speaking users, who often keep the system
-  // language English), that rendered the boxes right-to-left unconditionally,
-  // forcing you to start typing from the rightmost box and have the digits
-  // come out reversed. This instead cancels out RN's automatic row-mirroring
-  // under a genuinely RTL OS locale (I18nManager.isRTL), so the boxes render
-  // strictly left-to-right — box 0 (the first digit) always leftmost —
-  // whether the device itself is RTL or LTR.
+  // whatever the app's language. Under a real RTL layout RN mirrors 'row',
+  // so 'row-reverse' cancels that out and box 0 stays leftmost.
   digitsRow: { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row', justifyContent: 'center', gap: spacing.sm },
   digitBox: {
-    width: 42,
-    height: 52,
+    width: 44,
+    height: 54,
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
     color: colors.text,
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   digitBoxFilled: { borderColor: colors.primary, color: colors.primary },
 
-  error: { color: colors.danger, marginTop: spacing.md, textAlign: 'center' },
-  notice: { color: colors.success, marginTop: spacing.md, textAlign: 'center' },
+  error: { color: colors.danger, marginTop: spacing.md, textAlign: 'center', fontFamily: fonts.medium },
+  notice: { color: colors.success, marginTop: spacing.md, textAlign: 'center', fontFamily: fonts.medium },
 
-  button: {
-    borderRadius: radius.pill,
-    padding: 14,
-    alignItems: 'center',
-    marginTop: spacing.lg,
-    shadowColor: colors.primaryDark,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
-  },
+  button: { borderRadius: radius.pill, padding: 14, alignItems: 'center', marginTop: spacing.lg },
   buttonFaded: { opacity: 0.6 },
-  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
+  buttonText: { color: colors.onPrimary, fontFamily: fonts.bold, fontSize: 16 },
 
-  resendBox: {
+  resendRow: { alignItems: 'center', marginTop: spacing.lg, minHeight: 24, justifyContent: 'center' },
+  muted: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13.5, textAlign: 'center' },
+  link: { color: colors.primary, fontFamily: fonts.bold },
+
+  help: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surfaceAlt,
+    gap: spacing.sm,
+    marginTop: spacing.xl,
+    padding: spacing.md,
     borderRadius: radius.md + 2,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.lg,
-  },
-  resendLabel: { color: colors.textMuted, fontSize: 12.5 },
-  resendLink: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  ring: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 3,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderTopColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-90deg' }],
   },
-  ringText: { color: colors.primary, fontSize: 10, fontWeight: '700', transform: [{ rotate: '90deg' }] },
+  helpTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, marginBottom: 2 },
+  helpBody: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 21 },
 });

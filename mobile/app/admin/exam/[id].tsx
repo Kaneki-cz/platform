@@ -16,6 +16,7 @@ import {
   updateQuestion,
   uploadImage,
 } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { cardShadow, colors, fonts, radius, spacing } from '@/constants/theme';
 import type { ExamAdmin, QuestionAdmin } from '@/lib/types';
 
@@ -95,7 +96,7 @@ export default function ManageExamQuestionsScreen() {
       setImageUrl(url);
       setImagePreview(croppedUri);
     } catch (e) {
-      const detail = e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
+      const detail = errorMessage(e);
       setError(`رفع الصورة فشل: ${detail}`);
     } finally {
       setUploadingImage(false);

@@ -336,7 +336,7 @@ export function ImageCropModal({ visible, imageUri, initialSize, aspectRatio, ti
       });
       onDone(outPath);
     } catch (e) {
-      setCropError(e instanceof Error ? e.message : 'مقدرناش نجهز الصورة دي.');
+      setCropError('مقدرناش نجهز الصورة دي. جرّب صورة تانية.');
     } finally {
       setProcessing(false);
     }

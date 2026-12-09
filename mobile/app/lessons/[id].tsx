@@ -13,6 +13,7 @@ import {
   submitQuestionAttempt,
   updateProgress,
 } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { EnrollmentModal } from '@/components/EnrollmentModal';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LessonVideoPlayer, type LessonVideoPlayerHandle } from '@/components/LessonVideoPlayer';
@@ -167,7 +168,7 @@ export default function LessonScreen() {
         .catch((e) => {
           // eslint-disable-next-line no-console
           console.error('getLesson failed:', e);
-          setLoadError(e instanceof Error ? e.message : String(e));
+          setLoadError(errorMessage(e));
         });
       getLessonQuestions(id)
         .then(setQuestions)
