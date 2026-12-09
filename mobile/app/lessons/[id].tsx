@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -47,6 +47,11 @@ type LessonStrings = {
   retry: string;
   checkpoints: (passed: number, total: number) => string;
   lessonDone: string;
+  examLockedTitle: string;
+  examLockedBody: string;
+  codeLockedTitle: string;
+  codeLockedBody: string;
+  backToChapter: string;
 };
 
 const STRINGS: Record<'ar' | 'en', LessonStrings> = {
@@ -59,6 +64,11 @@ const STRINGS: Record<'ar' | 'en', LessonStrings> = {
     retry: 'جرّب تاني',
     checkpoints: (passed, total) => `نقط الأسئلة: عدّيت ${passed} من ${total}`,
     lessonDone: 'خلّصت الدرس ده!',
+    examLockedTitle: 'المحاضرة دي مقفولة لحد ما تنجح في امتحان',
+    examLockedBody: 'في امتحان قبل المحاضرة دي في نفس الفصل. انجح فيه بالدرجة المطلوبة وهتتفتح لوحدها.',
+    codeLockedTitle: 'المحاضرة دي محتاجة كود',
+    codeLockedBody: 'خُد الكود من المستر، وبعدين من صفحة الفصل اضغط "فتح بكود" جنب المحاضرة.',
+    backToChapter: 'ارجع لصفحة الفصل',
   },
   en: {
     limitReached: "You've used up all the allowed views for this video",
@@ -69,6 +79,11 @@ const STRINGS: Record<'ar' | 'en', LessonStrings> = {
     retry: 'Try again',
     checkpoints: (passed, total) => `Checkpoints: ${passed} of ${total} passed`,
     lessonDone: 'Lesson complete!',
+    examLockedTitle: 'This lecture opens after you pass an exam',
+    examLockedBody: 'There is an exam before this lecture in the same chapter. Pass it with the required score and this lecture unlocks.',
+    codeLockedTitle: 'This lecture needs a code',
+    codeLockedBody: 'Get the code from your teacher, then tap "Unlock with a code" next to the lecture on the chapter page.',
+    backToChapter: 'Back to the chapter',
   },
 };
 
@@ -109,6 +124,7 @@ export default function LessonScreen() {
   const { user } = useAuth();
   const { language } = useLanguage();
   const t = STRINGS[language];
+  const router = useRouter();
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   // resolveVideoUrl is async now (a B2-hosted video needs a network call to
   // exchange its stored object key for a short-lived signed URL — see
@@ -159,9 +175,13 @@ export default function LessonScreen() {
       getLesson(id)
         .then((l) => {
           setLesson(l);
-          if (!l.video_url) {
+          const locked =
+            l.locked_by_exam || (l.requires_code && !l.code_unlocked) || l.view_limit_reached;
+          if (!l.video_url && !locked) {
             // No video to track playback of — opening the lecture's text
             // content is the only signal available, so treat it as done.
+            // (The server also drops video_url for a locked lecture or a
+            // used-up view limit; those must not count as finished.)
             updateProgress(id, 100).catch(() => {});
           }
         })
@@ -310,6 +330,12 @@ export default function LessonScreen() {
     );
   }
 
+  const lockReason: 'exam' | 'code' | null = lesson.locked_by_exam
+    ? 'exam'
+    : lesson.requires_code && !lesson.code_unlocked
+      ? 'code'
+      : null;
+
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
@@ -317,7 +343,7 @@ export default function LessonScreen() {
           {lesson.title}
         </Animated.Text>
 
-        {segments.length > 0 && !lesson.view_limit_reached ? (
+        {segments.length > 0 && !lesson.view_limit_reached && !lockReason ? (
           <Animated.View entering={FadeIn.delay(150)} style={styles.checkpoints}>
             <View style={styles.checkpointsHeader}>
               <Ionicons name="flag-outline" size={14} color={colors.primary} />
@@ -337,7 +363,15 @@ export default function LessonScreen() {
           </Animated.View>
         ) : null}
 
-        {lesson.view_limit_reached ? (
+        {lockReason ? (
+          <LockedNotice
+            icon={lockReason === 'exam' ? 'school-outline' : 'key-outline'}
+            title={lockReason === 'exam' ? t.examLockedTitle : t.codeLockedTitle}
+            body={lockReason === 'exam' ? t.examLockedBody : t.codeLockedBody}
+            actionLabel={t.backToChapter}
+            onAction={() => (router.canGoBack() ? router.back() : router.replace('/courses'))}
+          />
+        ) : lesson.view_limit_reached ? (
           // video_url is already null in this case — the backend won't hand
           // it back once the limit's hit (see GET /api/v1/lessons/{id}) —
           // so there's nothing to resolve/play. Show why instead of leaving
@@ -374,7 +408,7 @@ export default function LessonScreen() {
           )
         ) : null}
 
-        {lesson.content ? <Text style={styles.content}>{lesson.content}</Text> : null}
+        {lesson.content && !lockReason ? <Text style={styles.content}>{lesson.content}</Text> : null}
       </ScrollView>
 
       {justCompleted ? (
@@ -412,6 +446,33 @@ export default function LessonScreen() {
         />
       ) : null}
     </View>
+  );
+}
+
+function LockedNotice({
+  icon,
+  title,
+  body,
+  actionLabel,
+  onAction,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  body: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <Animated.View entering={FadeIn.delay(100)} style={styles.lockedBox}>
+      <View style={styles.lockedIcon}>
+        <Ionicons name={icon} size={26} color={colors.accent} />
+      </View>
+      <Text style={styles.lockedNoticeTitle}>{title}</Text>
+      <Text style={styles.lockedBody}>{body}</Text>
+      <Pressable onPress={onAction} style={styles.lockedAction} accessibilityRole="button" hitSlop={6}>
+        <Text style={styles.lockedActionText}>{actionLabel}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -505,6 +566,35 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   lockedTitle: { fontSize: 16, fontFamily: fonts.bold, color: colors.danger, textAlign: 'center' },
+  lockedIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: `${colors.accent}1F`,
+    marginBottom: spacing.md,
+  },
+  lockedNoticeTitle: { fontSize: 17, fontFamily: fonts.bold, color: colors.text, textAlign: 'center' },
+  lockedBody: {
+    fontSize: 14,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    lineHeight: 23,
+  },
+  lockedAction: {
+    alignSelf: 'center',
+    marginTop: spacing.lg,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  lockedActionText: { color: colors.primary, fontFamily: fonts.bold, fontSize: 14 },
   lockedMeta: { fontSize: 13, color: colors.textMuted, textAlign: 'center', marginTop: 8 },
   lockedHint: { fontSize: 12, color: colors.textFaint, textAlign: 'center', marginTop: 8, lineHeight: 17 },
 });
