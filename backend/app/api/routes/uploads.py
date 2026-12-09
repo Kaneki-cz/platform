@@ -192,9 +192,15 @@ async def get_video_signed_url(
     any gate that was set after the fact, or that they unlocked momentarily.
 
     Instructors and admins are never gated and may omit lesson_id (they
-    need to preview content while authoring, without being blocked).
+    need to preview content while authoring, without being blocked). Image
+    keys (images/...) need no lesson_id for anyone.
     """
-    if current_user.role == UserRole.student:
+    # Images (question diagrams, chapter covers, teacher photos) belong to no
+    # lecture, so they need no lesson_id; their random keys only ever reach a
+    # student inside an answer that was already allowed to show them. Videos
+    # keep the lock check below.
+    is_image = key.startswith(b2_storage.IMAGE_KEY_PREFIX) and ".." not in key
+    if current_user.role == UserRole.student and not is_image:
         if lesson_id is None:
             raise HTTPException(
                 status_code=400,
