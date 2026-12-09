@@ -1,4 +1,4 @@
-import { formatDuration, isAnswered, orderedChoices, startAction } from '../exam';
+import { examCardState, formatDuration, isAnswered, orderedChoices, startAction } from '../exam';
 import type { ExamQuestionForStudent, ExamStatus } from '../types';
 
 describe('formatDuration', () => {
@@ -82,5 +82,18 @@ describe('startAction', () => {
   it('practice again after passing, retake after failing', () => {
     expect(startAction({ ...base, passed: true, history: [row({ passed: true })] }).action).toBe('practiceAgain');
     expect(startAction({ ...base, history: [row()] }).action).toBe('retake');
+  });
+});
+
+describe('examCardState', () => {
+  it("uses the server's state when it sends one", () => {
+    expect(examCardState({ passed: null, student_state: 'resume' })).toBe('resume');
+    expect(examCardState({ passed: false, student_state: 'pending' })).toBe('pending');
+  });
+
+  it('falls back for an older server, never saying retake for an untried exam', () => {
+    expect(examCardState({ passed: null })).toBe('start');
+    expect(examCardState({ passed: false })).toBe('retake');
+    expect(examCardState({ passed: true })).toBe('passed');
   });
 });

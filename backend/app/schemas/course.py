@@ -124,6 +124,11 @@ class ExamSummaryOut(BaseModel):
     # instructors/admins and for a student who hasn't attempted it yet.
     passed: bool | None = None
     best_score_percent: float | None = None
+    # What the card's button should say, for a student (None for staff):
+    # "start" never submitted · "resume" an attempt is open · "pending" the
+    # last attempt waits for essay grading · "retake" tried, not passed ·
+    # "passed".
+    student_state: Literal["start", "resume", "pending", "retake", "passed"] | None = None
 
     model_config = {"from_attributes": True}
 

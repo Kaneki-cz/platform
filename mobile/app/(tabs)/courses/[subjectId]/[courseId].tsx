@@ -18,6 +18,7 @@ import { ApiError, getCourse, listProgress, redeemLessonCode } from '@/lib/api';
 import { ResolvedImage } from '@/components/ResolvedImage';
 import { useLanguage } from '@/context/LanguageContext';
 import { cardShadow, colors, fonts, gradientBrand, radius, spacing } from '@/constants/theme';
+import { examCardState } from '@/lib/exam';
 import type { CourseDetail, ExamSummary, Lesson } from '@/lib/types';
 
 // The chapter/lecture list interleaves standalone exams with lessons by
@@ -53,6 +54,8 @@ const STRINGS = {
     examPassed: 'ناجح ✓',
     examStart: 'ابدأ الامتحان',
     examRetake: 'أعد المحاولة',
+    examResume: 'كمّل الامتحان',
+    examPending: 'مستني التصحيح',
     lectureN: (n: number) => `المحاضرة ${n}`,
     statusDone: 'خلصتها',
     statusProgress: (p: number) => `شغال فيها · ${p}%`,
@@ -83,6 +86,8 @@ const STRINGS = {
     examPassed: 'Passed ✓',
     examStart: 'Start exam',
     examRetake: 'Retake',
+    examResume: 'Resume exam',
+    examPending: 'Waiting for grading',
     lectureN: (n: number) => `Lecture ${n}`,
     statusDone: 'Done',
     statusProgress: (p: number) => `In progress · ${p}%`,
@@ -257,7 +262,15 @@ export default function ChapterLecturesScreen() {
                   </Text>
                   <Text style={[styles.rowStatus, { color: exam.passed ? colors.success : colors.accent }]}>
                     {t.examQuestionCount(exam.question_count)} ·{' '}
-                    {exam.passed ? t.examPassed : exam.passed === false ? t.examRetake : t.examStart}
+                    {
+                      {
+                        passed: t.examPassed,
+                        resume: t.examResume,
+                        pending: t.examPending,
+                        retake: t.examRetake,
+                        start: t.examStart,
+                      }[examCardState(exam)]
+                    }
                   </Text>
                 </Pressable>
               </View>

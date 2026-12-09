@@ -200,35 +200,56 @@ def _annotate_locks(db: Session, current_user: User, course: Course, out: Course
         lesson_out.code_unlocked = state.code_unlocked
 
 
+def _exam_state(exam: Exam, attempts: list, submitted: list, passed: list, now: datetime) -> str:
+    """One word for the chapter screen's exam card; matches the exam
+    screen's own start button (mobile lib/exam.ts startAction)."""
+    limit = exam.time_limit_minutes
+    open_attempts = [
+        a
+        for a in attempts
+        if a.submitted_at is None and not (limit and a.started_at and a.started_at + timedelta(minutes=limit) <= now)
+    ]
+    if open_attempts:
+        return "resume"
+    if passed:
+        return "passed"
+    if submitted and submitted[-1].pending_review:
+        return "pending"
+    return "retake" if submitted else "start"
+
+
 def _annotate_exam_summaries(db: Session, current_user: User, course: Course, out: CourseDetailOut) -> None:
     """Fills out.exams with every standalone Exam in this course, with
     pass/fail and best score for current_user if they're a student.
     Instructors/admins still get every exam, just without a verdict."""
     exams = db.query(Exam).filter(Exam.course_id == course.id).order_by(Exam.order_index).all()
 
-    passed_exam_ids: set[uuid.UUID] = set()
-    best_score_by_exam: dict[uuid.UUID, float] = {}
+    attempts_by_exam: dict[uuid.UUID, list[ExamAttempt]] = {}
     if current_user.role == UserRole.student and exams:
         rows = (
-            db.query(ExamAttempt.exam_id, ExamAttempt.score_percent)
-            .filter(
-                ExamAttempt.user_id == current_user.id,
-                ExamAttempt.exam_id.in_([e.id for e in exams]),
-                ExamAttempt.passed.is_(True),
-            )
+            db.query(ExamAttempt)
+            .filter(ExamAttempt.user_id == current_user.id, ExamAttempt.exam_id.in_([e.id for e in exams]))
+            .order_by(ExamAttempt.started_at)
             .all()
         )
-        for exam_id, score in rows:
-            passed_exam_ids.add(exam_id)
-            best_score_by_exam[exam_id] = max(best_score_by_exam.get(exam_id, 0.0), score or 0.0)
+        for attempt in rows:
+            attempts_by_exam.setdefault(attempt.exam_id, []).append(attempt)
 
+    now = datetime.now(timezone.utc)
     exam_summaries: list[ExamSummaryOut] = []
     for exam in exams:
         summary = ExamSummaryOut.model_validate(exam)
         summary.question_count = db.query(Question).filter(Question.exam_id == exam.id).count()
         if current_user.role == UserRole.student:
-            summary.passed = exam.id in passed_exam_ids
-            summary.best_score_percent = best_score_by_exam.get(exam.id) if exam.id in passed_exam_ids else None
+            attempts = attempts_by_exam.get(exam.id, [])
+            submitted = [a for a in attempts if a.submitted_at is not None]
+            passed = [a for a in submitted if a.passed]
+            # passed stays None until something was submitted, as documented
+            # on ExamSummaryOut (False used to mean "never tried" too, so new
+            # students saw "Retake" on exams they had never opened).
+            summary.passed = bool(passed) if submitted else None
+            summary.best_score_percent = max((a.score_percent or 0.0) for a in passed) if passed else None
+            summary.student_state = _exam_state(exam, attempts, submitted, passed, now)
         exam_summaries.append(summary)
     out.exams = exam_summaries
 

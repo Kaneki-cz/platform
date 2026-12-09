@@ -628,9 +628,12 @@ export interface ExamSummary {
   passing_percent: number;
   question_count: number;
   // Only ever meaningful for a signed-in STUDENT — null for
-  // instructors/admins and for a student who hasn't passed it yet.
+  // instructors/admins and for a student who hasn't submitted it yet.
   passed: boolean | null;
   best_score_percent: number | null;
+  // What the card's button says, for a student; null for staff. Missing on
+  // servers older than this field.
+  student_state?: 'start' | 'resume' | 'pending' | 'retake' | 'passed' | null;
 }
 
 // Instructor/admin management view of one exam.

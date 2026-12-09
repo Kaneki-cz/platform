@@ -1,5 +1,5 @@
 /** Pure helpers for the student exam screen (app/exams/[examId].tsx). */
-import type { ExamQuestionForStudent, ExamStatus } from './types';
+import type { ExamQuestionForStudent, ExamStatus, ExamSummary } from './types';
 
 /** "4:05", or "1:04:05" once there are hours. Negative counts as 0. */
 export function formatDuration(totalSeconds: number): string {
@@ -44,4 +44,14 @@ export function startAction(status: ExamStatus): { action: StartAction; pendingA
           ? 'retake'
           : 'start';
   return { action, pendingAttemptId: pending?.attempt_id ?? null };
+}
+
+export type ExamCardState = 'start' | 'resume' | 'pending' | 'retake' | 'passed';
+
+/** The chapter screen's exam card label. Uses the server's student_state;
+ * an older server without it only says passed or not. */
+export function examCardState(exam: Pick<ExamSummary, 'passed' | 'student_state'>): ExamCardState {
+  if (exam.student_state) return exam.student_state;
+  if (exam.passed) return 'passed';
+  return exam.passed === false ? 'retake' : 'start';
 }
