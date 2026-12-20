@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     # (SendGrid/Resend/Mailgun) is the better fit once that stops being
     # enough; they speak the same SMTP protocol, so only these settings
     # change, not any code.
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = ""
+
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USERNAME: str = ""

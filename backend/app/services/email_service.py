@@ -96,6 +96,27 @@ def _send_via_gmail_api(to_email: str, subject: str, body: str) -> None:
     service.users().messages().send(userId="me", body={"raw": raw}).execute()
 
 
+def _send_via_resend(to_email: str, subject: str, body: str) -> None:
+    import httpx
+
+    response = httpx.post(
+        "https://api.resend.com/emails",
+        headers={
+            "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "from": settings.RESEND_FROM_EMAIL,
+            "to": [to_email],
+            "subject": subject,
+            "text": body,
+        },
+        timeout=20,
+    )
+
+    response.raise_for_status()
+
+
 def _send_via_smtp(to_email: str, subject: str, body: str) -> None:
     from_email = settings.SMTP_FROM_EMAIL or settings.SMTP_USERNAME
     msg = _make_message(to_email, subject, body, from_email)
@@ -107,6 +128,10 @@ def _send_via_smtp(to_email: str, subject: str, body: str) -> None:
 
 
 def _send(to_email: str, subject: str, body: str, code: str) -> None:
+    if settings.RESEND_API_KEY:
+        _send_via_resend(to_email, subject, body)
+        return
+
     if settings.GMAIL_OAUTH_REFRESH_TOKEN:
         _send_via_gmail_api(to_email, subject, body)
         return
